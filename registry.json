@@ -614,18 +614,21 @@
         ":root": {
           "--meniscus-glass": "1",
           "--meniscus-motion": "1",
-          "--meniscus-pigment": "#6555c7",
-          "--meniscus-track": "#9593a3",
-          "--meniscus-lens": "#e9e8f1",
+          "--meniscus-pigment": "#0088ff",
+          "--meniscus-track": "#8e8e93",
+          "--meniscus-lens": "#f2f2f7",
           "--meniscus-surface": "var(--popover, #fff)",
-          "--meniscus-ink-color": "var(--popover-foreground, #201b2e)",
-          "--meniscus-pane": "color-mix(in srgb, var(--meniscus-surface) calc(100% - 22% * var(--meniscus-glass)), transparent)",
-          "--meniscus-edge": "color-mix(in srgb, white 55%, transparent)",
-          "--meniscus-seam": "color-mix(in srgb, var(--meniscus-ink-color) 15%, transparent)"
+          "--meniscus-ink-color": "var(--popover-foreground, #16161a)",
+          "--meniscus-fill": "0%",
+          "--meniscus-pane": "color-mix(in srgb, var(--meniscus-surface) var(--meniscus-fill), transparent)",
+          "--meniscus-edge": "#ffffff91",
+          "--meniscus-seam": "#10182230"
         },
         ".dark, [data-meniscus-tone=\"dark\"]": {
-          "--meniscus-track": "#6c697a",
-          "--meniscus-edge": "color-mix(in srgb, white 23%, transparent)"
+          "--meniscus-pigment": "#0091ff",
+          "--meniscus-track": "#636366",
+          "--meniscus-edge": "#ffffff62",
+          "--meniscus-seam": "#ffffff22"
         },
         ".meniscus-switch": {
           "position": "relative",
@@ -708,9 +711,9 @@
           "z-index": "-2",
           "pointer-events": "none",
           "border-radius": "inherit",
-          "background": "color-mix(in srgb, var(--meniscus-surface) calc(100% - 48% * var(--meniscus-glass)), transparent)",
+          "background": "var(--meniscus-pane)",
           "box-shadow": "inset 0 1px var(--meniscus-edge), 0 0 0 1px var(--meniscus-seam)",
-          "backdrop-filter": "blur(calc(11px * var(--meniscus-glass))) saturate(1.25)"
+          "backdrop-filter": "blur(calc(2px * var(--meniscus-glass)))"
         },
         ".meniscus-tabs-trigger": {
           "cursor": "pointer",
@@ -752,21 +755,24 @@
           "top": "0",
           "left": "0",
           "border-radius": "999px",
-          "background": "color-mix(in srgb, color-mix(in srgb, var(--meniscus-surface) 68%, var(--meniscus-pigment)) calc(100% - 65% * var(--meniscus-glass)), transparent)",
+          "background": "var(--meniscus-pane)",
           "box-shadow": "inset 0 0 0 1px var(--meniscus-edge), inset 0 1px 3px var(--meniscus-edge), 0 2px 8px #130e2929",
-          "backdrop-filter": "var(--meniscus-refraction, blur(0px)) blur(calc(var(--meniscus-material-blur, 3px) * var(--meniscus-glass))) saturate(1.15)"
+          "backdrop-filter": "var(--meniscus-refraction, blur(0px)) blur(calc(var(--meniscus-material-blur, 3px) * var(--meniscus-glass)))"
         },
-        "[data-slot=\"dropdown-menu-content\"],\n[data-slot=\"dropdown-menu-sub-content\"],\n[data-slot=\"context-menu-content\"],\n[data-slot=\"context-menu-sub-content\"],\n[data-slot=\"menubar-content\"],\n[data-slot=\"menubar-sub-content\"],\n[data-slot=\"navigation-menu-viewport\"],\n[data-slot=\"command-dialog\"],\n[data-slot=\"combobox-content\"],\n[data-slot=\"select-content\"],\n[data-slot=\"popover-content\"],\n[data-slot=\"hover-card-content\"],\n[data-slot=\"tooltip-content\"],\n[data-slot=\"dialog-content\"],\n[data-slot=\"alert-dialog-content\"],\n[data-slot=\"sheet-content\"],\n[data-slot=\"drawer-content\"],\n[data-slot=\"toast\"],\n[data-meniscus-optical]": {
+        "[data-slot=\"dropdown-menu-content\"],\n[data-slot=\"dropdown-menu-sub-content\"],\n[data-slot=\"context-menu-content\"],\n[data-slot=\"context-menu-sub-content\"],\n[data-slot=\"menubar-content\"],\n[data-slot=\"menubar-sub-content\"],\n[data-slot=\"navigation-menu-viewport\"],\n[data-slot=\"command-dialog\"],\n[data-slot=\"combobox-content\"],\n[data-slot=\"select-content\"],\n[data-slot=\"popover-content\"],\n[data-slot=\"hover-card-content\"],\n[data-slot=\"dialog-content\"],\n[data-slot=\"alert-dialog-content\"],\n[data-slot=\"sheet-content\"],\n[data-slot=\"drawer-content\"],\n[data-slot=\"toast\"],\n[data-meniscus-optical]": {
           "--meniscus-refraction": "initial",
           "--meniscus-material-blur": "initial",
-          "background": "linear-gradient(153deg, #ffffff14, transparent 40%, #18132412),\n    color-mix(in srgb, var(--meniscus-surface) calc(100% - 32% * var(--meniscus-glass)), transparent)",
-          "box-shadow": "inset 0 1px 0 var(--meniscus-edge), inset 0 -1px 0 #24172921, inset 0 0 0 1px var(--meniscus-seam), 0 8px 30px #21183229",
-          "backdrop-filter": "var(--meniscus-refraction, blur(0px)) blur(calc(var(--meniscus-material-blur, 10px) * var(--meniscus-glass))) saturate(1.25)",
+          "background": "var(--meniscus-pane)",
+          "box-shadow": "inset 0 1px 0 var(--meniscus-edge), inset 0 -1px 0 #14202d21, inset 0 0 0 1px var(--meniscus-seam), 0 8px 30px #13213129",
+          "backdrop-filter": "var(--meniscus-refraction, blur(0px)) blur(calc(var(--meniscus-material-blur, 9px) * var(--meniscus-glass) * var(--meniscus-blur-multiplier, 1)))",
           "--tw-animation-duration": "calc(170ms * var(--meniscus-motion))"
         },
         "[data-slot=\"tooltip-content\"]": {
           "background": "var(--foreground, #191724)",
           "color": "var(--background, #fff)"
+        },
+        "[data-slot=\"dialog-content\"], [data-slot=\"alert-dialog-content\"], [data-slot=\"sheet-content\"], [data-slot=\"drawer-content\"]": {
+          "--meniscus-blur-multiplier": "2.4"
         },
         ".meniscus-morph-menu": {
           "position": "relative",
@@ -784,8 +790,8 @@
           "z-index": "-1",
           "inset": "var(--meniscus-bleed, 0px)",
           "clip-path": "var(--meniscus-material-contour, inset(0 round 25px))",
-          "background": "linear-gradient(150deg, #ffffff19, transparent 48%, #1f13350c),\n    color-mix(in srgb, var(--meniscus-surface) calc(100% - 34% * var(--meniscus-glass)), transparent)",
-          "backdrop-filter": "var(--meniscus-refraction, blur(0px)) blur(calc(var(--meniscus-material-blur, 9px) * var(--meniscus-glass))) saturate(1.30)",
+          "background": "var(--meniscus-pane)",
+          "backdrop-filter": "var(--meniscus-refraction, blur(0px)) blur(calc(var(--meniscus-material-blur, 9px) * var(--meniscus-glass)))",
           "opacity": "var(--meniscus-menu-visibility, 1)",
           "pointer-events": "none"
         },
@@ -838,7 +844,8 @@
         },
         "@media (prefers-reduced-transparency: reduce), (prefers-contrast: more)": {
           ":root": {
-            "--meniscus-glass": "0 !important"
+            "--meniscus-glass": "0 !important",
+            "--meniscus-fill": "100% "
           }
         },
         "@media (forced-colors: active)": {

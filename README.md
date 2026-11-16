@@ -54,20 +54,20 @@ export function AmbientMode() {
 
 | Setting | Default | Purpose |
 | --- | --- | --- |
-| `--meniscus-pigment` | `#6555c7` | Accent pigment used in the switch track and the tab lens |
-| `--meniscus-glass` | `1` | Translucency, blur and optical strength. Use `0` for opaque surfaces |
+| `--meniscus-pigment` | `#0088FF` light, `#0091FF` dark | Accent pigment used in the switch track |
+| `--meniscus-glass` | `1` | Strength of refraction and blur. Use `0` to remove the optical effect |
 | `--meniscus-motion` | `1` | Motion duration multiplier. Use `0` for immediate updates |
 | `data-meniscus-motion` | `system` | Set on `html` to `system`, `reduce`, or `full` |
 
 - **Switch.** Canvas 2D evaluates the Sleep 3 capsule formula, two rim samples and pigment tint. Press to lift the lens, drag across the track, or use Space. If Canvas 2D is unavailable, the Radix switch uses a CSS track and thumb.
 - **Tabs.** The selected capsule tracks the pointer and projects its release to a tab. The tab list retains Radix roving focus and keyboard activation. Its lens samples the backdrop through the same displacement engine as the overlays.
 - **Dropdown Menu.** A spring retargets to the open or closed state. One contour connects the trigger droplet to the panel and determines the rim, the text clip and the optical displacement map. Keyboard dismissal restores focus through Radix.
-- **Other overlays.** Menus, popovers, dialogs and sheets sample the composited backdrop in Chromium using an SVG displacement filter. A Canvas 2D pass generates the vector map from the component's outline. At the rim the map bends the backdrop inward, with a falloff towards the center. Browsers without SVG backdrop support use the CSS material. Both paths work without WebGL.
+- **Other overlays.** Menus, popovers, dialogs and sheets have a transparent fill. In Chromium, a Canvas 2D pass generates a displacement map from the component’s outline and an SVG filter applies it to the composited backdrop. At the rim the map bends the backdrop inward, with a falloff towards the center. Browsers without SVG backdrop support use colorless CSS blur. Both paths work without WebGL.
 - Cards, forms and text remain in the content layer. Reduced motion takes precedence over springs and transition duration. Increased contrast and reduced transparency make surfaces opaque.
 
 ## Sources
 
 - The component sources and adapted examples come from the official [Radix Nova registry](https://ui.shadcn.com/r/styles/radix-nova/registry.json). Toast comes from the [Base Nova registry](https://ui.shadcn.com/r/styles/base-nova/toast.json). Data Table, Date Picker and Typography are installable Meniscus implementations of shadcn documentation recipes. See [the shadcn MIT license](./LICENSE.shadcn.md).
 - [shadcn Registry](https://ui.shadcn.com/docs/registry) and [Namespaces](https://ui.shadcn.com/docs/registry/namespace)
-- Apple Human Interface Guidelines on [Materials](https://developer.apple.com/design/human-interface-guidelines/materials) and [Motion](https://developer.apple.com/design/human-interface-guidelines/motion)
+- Apple Human Interface Guidelines on [Materials](https://developer.apple.com/design/human-interface-guidelines/materials), [Color](https://developer.apple.com/design/human-interface-guidelines/color#iOS-iPadOS-system-colors) and [Motion](https://developer.apple.com/design/human-interface-guidelines/motion)
 - The local Sleep 3 web renderer and native switch and menu provided the switch formula, capsule dimensions, spring tuning and droplet geometry.

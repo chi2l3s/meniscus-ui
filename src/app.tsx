@@ -34,10 +34,10 @@ const install = (name: string) => "npx shadcn@latest add @meniscus/" + name
 
 function Logo() {
   return <span className="brand-icon" aria-hidden><svg viewBox="0 0 32 32" width="32" height="32" fill="none">
-    <defs><linearGradient id="logo-ink" x1="4" x2="29" y1="2" y2="30" gradientUnits="userSpaceOnUse"><stop stopColor="#a697e5"/><stop offset="1" stopColor="#5d459f"/></linearGradient></defs>
+    <defs><linearGradient id="logo-ink" x1="4" x2="29" y1="2" y2="30" gradientUnits="userSpaceOnUse"><stop stopColor="#43bbff"/><stop offset="1" stopColor="#0066dc"/></linearGradient></defs>
     <rect x="1" y="1" width="30" height="30" rx="9" fill="url(#logo-ink)" />
     <path d="M7.5 21.5v-8.1c0-2 2.5-2.9 3.8-1.4l4.7 5.5 4.7-5.5c1.3-1.5 3.8-.6 3.8 1.4v8.1" stroke="#fff" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round"/>
-    <path d="M5 9.5a7 7 0 0 1 6.5-6h9" stroke="#eee5ff" strokeOpacity=".55" strokeLinecap="round"/>
+    <path d="M5 9.5a7 7 0 0 1 6.5-6h9" stroke="#ecf8ff" strokeOpacity=".55" strokeLinecap="round"/>
   </svg></span>
 }
 
@@ -190,7 +190,7 @@ function Installation() {
     <h2>Add a component</h2><p>The CLI resolves Meniscus dependencies and inserts the shared glass rules into your configured stylesheet.</p>
     <Code value={install("switch")}/>
     <h2>Material settings</h2><p>Set these custom properties on the document root so portaled menus and dialogs inherit the same palette. Choose system, full, or reduced movement using <code>data-meniscus-motion</code>.</p>
-    <Code value={'html {\n  --meniscus-pigment: #6555c7;\n  --meniscus-glass: 1;\n  --meniscus-motion: 1;\n}'} title="CSS"/>
+    <Code value={'html {\n  --meniscus-pigment: #0088ff;\n  --meniscus-glass: 1;\n  --meniscus-motion: 1;\n}'} title="CSS"/>
     <p className="docs-links"><a href="https://ui.shadcn.com/docs/registry/namespace">shadcn namespaces <ArrowUpRight size={14}/></a>
       <a href="https://developer.apple.com/design/human-interface-guidelines/materials">Apple HIG materials <ArrowUpRight size={14}/></a></p>
   </div>

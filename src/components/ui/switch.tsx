@@ -32,9 +32,9 @@ function Switch({
     const style = getComputedStyle(element)
     painter.current(
       position.value, clamp(lift.value,0,1.12), clamp(tint.value),
-      style.getPropertyValue("--meniscus-pigment").trim() || "#6352b5",
-      style.getPropertyValue("--meniscus-track").trim() || "#a9a8b1",
-      style.getPropertyValue("--meniscus-lens").trim() || "#eaeaef",
+      style.getPropertyValue("--meniscus-pigment").trim() || "#0088ff",
+      style.getPropertyValue("--meniscus-track").trim() || "#8e8e93",
+      style.getPropertyValue("--meniscus-lens").trim() || "#f2f2f7",
       clamp(parseFloat(style.getPropertyValue("--meniscus-glass")) || 0, 0, 1.5),
     )
   })
