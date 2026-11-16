@@ -1,0 +1,179 @@
+"use client"
+
+import * as React from "react"
+import { cn } from "cn"
+import { cva, type VariantProps } from "class-variance-authority"
+import { Tabs as Primitive } from "radix-ui"
+import { clamp, follow, motionFactor, spring, useGlassFrames } from "@/lib/glass-motion"
+import { useGlassSurface } from "@/lib/use-glass-surface"
+
+const TabsContext = React.createContext<{ select: (value: string) => void } | null>(null)
+
+function Tabs({ className, orientation = "horizontal", value, defaultValue, onValueChange, ...props }: React.ComponentProps<typeof Primitive.Root>) {
+  const [local, setLocal] = React.useState(defaultValue)
+  const select = (next: string) => {
+    if (next === (value ?? local)) return
+    if (value === undefined) setLocal(next)
+    onValueChange?.(next)
+  }
+  return (
+    <TabsContext.Provider value={{ select }}>
+      <Primitive.Root orientation={orientation} value={value ?? local} onValueChange={select}
+        data-slot="tabs" data-orientation={orientation}
+        className={cn("group/tabs flex gap-3 data-horizontal:flex-col",className)} {...props} />
+    </TabsContext.Provider>
+  )
+}
+
+const tabsListVariants = cva("meniscus-tabs-list",{
+  variants: { variant: { default: "meniscus-tab-tray", line: "meniscus-tab-line" } },
+  defaultVariants: { variant: "default" },
+})
+
+function TabsList({
+  className, variant = "default", children, ref, asChild,
+  onPointerDown, onPointerMove, onPointerUp, onPointerCancel, onLostPointerCapture, onPointerLeave, ...props
+}: React.ComponentProps<typeof Primitive.List> & VariantProps<typeof tabsListVariants>) {
+  const node = React.useRef<HTMLDivElement>(null)
+  const lens = React.useRef<HTMLSpanElement>(null)
+  const lensSurface = useGlassSurface(lens,.88)
+  const geometry = React.useRef<{ vertical: boolean; width: number; height: number } | null>(null)
+  const active = React.useContext(TabsContext)
+  const [springs] = React.useState(() => [spring(0,440,32),spring(0,410,33)])
+  const [position,lift] = springs
+  const drag = React.useRef<{ id: number; start: number; offset: number; last: number; time: number; velocity: number; moved: boolean } | null>(null)
+  React.useImperativeHandle(ref, () => node.current!, [])
+
+  function paint() {
+    const thumb = lens.current
+    const rect = geometry.current
+    if (!thumb || !rect) return
+    const held = clamp(lift.value)
+    const grow = held*9
+    const x = rect.vertical ? 4 : position.value
+    const y = rect.vertical ? position.value : 4
+    thumb.style.width = `${rect.width+grow*2}px`
+    thumb.style.height = `${rect.height+grow*2}px`
+    thumb.style.transform = `translate(${x-grow}px,${y-grow}px)`
+    thumb.style.visibility = "visible"
+  }
+  const invalidate = useGlassFrames(node, springs, paint)
+
+  function align() {
+    const list = node.current
+    if (!list || drag.current) return
+    const selected = list.querySelector<HTMLElement>('[role="tab"][data-state="active"]')
+    if (!selected) {
+      if (lens.current) lens.current.style.visibility = "hidden"
+      geometry.current = null
+      return
+    }
+    const vertical = list.dataset.orientation === "vertical"
+    const next = vertical ? selected.offsetTop : selected.offsetLeft
+    if (!geometry.current) follow(position,next)
+    geometry.current = { vertical, width: selected.offsetWidth, height: selected.offsetHeight }
+    position.target = next
+    paint()
+    invalidate()
+  }
+
+  React.useLayoutEffect(() => {
+    const list = node.current
+    if (!list || variant !== "default") return
+    const resize = new ResizeObserver(align)
+    const observe = () => {
+      resize.disconnect()
+      resize.observe(list)
+      list.querySelectorAll("[role=tab]").forEach(tab => resize.observe(tab))
+      align()
+    }
+    const mutation = new MutationObserver(observe)
+    mutation.observe(list,{ subtree:true, childList:true, attributes:true, attributeFilter:["data-state","data-orientation"] })
+    observe()
+    return () => { resize.disconnect(); mutation.disconnect() }
+  }, [variant])
+
+  const coordinate = (e: React.PointerEvent) => geometry.current?.vertical ? e.clientY : e.clientX
+
+  function release(e: React.PointerEvent, commit: boolean) {
+    const action = drag.current
+    const rect = geometry.current
+    if (!action || action.id !== e.pointerId) return
+    drag.current = null
+    lift.target = 0
+    if (commit && action.moved && rect) {
+      const midpoint = position.value + (rect.vertical ? rect.height : rect.width)/2
+      const velocity = e.timeStamp-action.time < 90 ? clamp(action.velocity,-800,800) : 0
+      const projected = midpoint + velocity*.12
+      const tabs = Array.from(node.current!.querySelectorAll<HTMLElement>('[role="tab"]:not([disabled])'))
+      const distance = (tab: HTMLElement) => Math.abs(projected - (
+        rect.vertical ? tab.offsetTop + tab.offsetHeight/2 : tab.offsetLeft + tab.offsetWidth/2
+      ))
+      const selected = tabs.sort((a,b)=>distance(a)-distance(b))[0]
+      if (selected?.dataset.value) {
+        position.velocity = velocity
+        active?.select(selected.dataset.value)
+        requestAnimationFrame(() => selected.focus({preventScroll:true}))
+      }
+    }
+    align()
+    invalidate()
+  }
+
+  const optics = variant === "default" && <span aria-hidden ref={lensSurface} className="meniscus-tab-lens"/>
+  const child = React.isValidElement<{children?: React.ReactNode}>(children) ? children : null
+  return (
+    <Primitive.List
+      {...props} asChild={asChild && !!child} ref={node} data-slot="tabs-list" data-variant={variant} className={cn(tabsListVariants({variant}),className)}
+      onPointerDown={e => {
+        onPointerDown?.(e)
+        if (e.defaultPrevented || variant !== "default" || e.button !== 0 || !e.isPrimary || !geometry.current) return
+        const selected = (e.target as HTMLElement).closest('[role="tab"][data-state="active"]')
+        if (!selected || !motionFactor(e.currentTarget)) return
+        const axis = coordinate(e)
+        drag.current = { id:e.pointerId,start:axis,offset:position.value,last:axis,time:e.timeStamp,velocity:0,moved:false }
+        lift.target = 1
+        invalidate()
+      }}
+      onPointerMove={e => {
+        onPointerMove?.(e)
+        const action = drag.current
+        const rect = geometry.current
+        if (e.defaultPrevented || !action || !rect || action.id !== e.pointerId) return
+        const axis = coordinate(e)
+        if (!action.moved && Math.abs(axis-action.start) <= 4) return
+        if (!action.moved) e.currentTarget.setPointerCapture(e.pointerId)
+        action.moved = true
+        const span = rect.vertical ? e.currentTarget.clientHeight-rect.height : e.currentTarget.clientWidth-rect.width
+        const value = clamp(action.offset+axis-action.start,4,Math.max(4,span-4))
+        follow(position,value)
+        action.velocity = (axis-action.last)*1000/Math.max(1,e.timeStamp-action.time)
+        action.last = axis
+        action.time = e.timeStamp
+        paint()
+      }}
+      onPointerUp={e => { onPointerUp?.(e); release(e,!e.defaultPrevented) }}
+      onPointerCancel={e => { onPointerCancel?.(e); release(e,false) }}
+      onLostPointerCapture={e => { onLostPointerCapture?.(e); release(e,false) }}
+      onPointerLeave={e => {
+        onPointerLeave?.(e)
+        if (drag.current && !drag.current.moved) { drag.current = null; lift.target = 0; align() }
+      }}
+    >
+      {asChild && child
+        ? React.cloneElement(child, undefined, <>{optics}{child.props.children}</>)
+        : <>{optics}{children}</>}
+    </Primitive.List>
+  )
+}
+
+function TabsTrigger({ className, value, ...props }: React.ComponentProps<typeof Primitive.Trigger>) {
+  return <Primitive.Trigger data-slot="tabs-trigger" data-value={value} value={value}
+    className={cn("meniscus-tabs-trigger focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50",className)} {...props} />
+}
+
+function TabsContent({ className, ...props }: React.ComponentProps<typeof Primitive.Content>) {
+  return <Primitive.Content data-slot="tabs-content" className={cn("flex-1 text-sm outline-none focus-visible:outline-2 focus-visible:outline-ring",className)} {...props} />
+}
+
+export { Tabs, TabsList, TabsTrigger, TabsContent, tabsListVariants }

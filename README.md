@@ -1,0 +1,73 @@
+# Meniscus UI
+
+Meniscus is a shadcn/ui component registry with Liquid Glass controls, navigation and overlays. It uses the Radix distribution of shadcn/ui where available and the official Base UI Toast implementation. The catalog includes every entry in the [shadcn component directory](https://ui.shadcn.com/docs/components).
+
+## Run the catalog
+
+Use Node.js 22.12 or newer and npm.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open [localhost:4173](http://127.0.0.1:4173/). Every component page has a live demo, source and an install command. Press Ctrl+K or Command+K to search. The Appearance panel changes the theme, accent, glass strength, animation speed and motion preference. The panel saves choices locally.
+
+```sh
+npm run typecheck
+npm run registry:build
+npm run registry:check
+npm run build
+npm run preview
+```
+
+The official shadcn CLI builds `public/r/*.json` from `registry.json`. The Vite production build includes those endpoints in `dist/r/`. The catalog uses hash routing and can run on a static HTTP host. Keep the preview process running while installing from its registry. Stop the development server before starting the production preview on the same port.
+
+## Install into another project
+
+Start with a React 19 and Tailwind CSS 4 project. Run `npx shadcn@latest init` if it does not have a `components.json`. Merge this namespace into that file. Use your catalog’s origin if you serve it at a different address.
+
+```json
+{
+  "registries": {
+    "@meniscus": "http://127.0.0.1:4173/r/{name}.json"
+  }
+}
+```
+
+```sh
+npx shadcn@latest add @meniscus/switch
+npx shadcn@latest add @meniscus/tabs @meniscus/dropdown-menu
+```
+
+Each item declares the files and dependencies it needs. Dependencies on other Meniscus components resolve through the same namespace. Shared glass rules are merged into the Tailwind entry stylesheet. For actions that use a portal, define theme variables on the document root so both the trigger and the surface share the palette.
+
+```tsx
+import { Switch } from "@/components/ui/switch"
+
+export function AmbientMode() {
+  return <Switch aria-label="Ambient mode" defaultChecked />
+}
+```
+
+## Material and interaction
+
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| `--meniscus-pigment` | `#6555c7` | Accent pigment used in the switch track and the tab lens |
+| `--meniscus-glass` | `1` | Translucency, blur and optical strength. Use `0` for opaque surfaces |
+| `--meniscus-motion` | `1` | Motion duration multiplier. Use `0` for immediate updates |
+| `data-meniscus-motion` | `system` | Set on `html` to `system`, `reduce`, or `full` |
+
+- **Switch.** Canvas 2D evaluates the Sleep 3 capsule formula, two rim samples and pigment tint. Press to lift the lens, drag across the track, or use Space. If Canvas 2D is unavailable, the Radix switch uses a CSS track and thumb.
+- **Tabs.** The selected capsule tracks the pointer and projects its release to a tab. The tab list retains Radix roving focus and keyboard activation. Its lens samples the backdrop through the same displacement engine as the overlays.
+- **Dropdown Menu.** A spring retargets to the open or closed state. One contour connects the trigger droplet to the panel and determines the rim, the text clip and the optical displacement map. Keyboard dismissal restores focus through Radix.
+- **Other overlays.** Menus, popovers, dialogs and sheets sample the composited backdrop in Chromium using an SVG displacement filter. A Canvas 2D pass generates the vector map from the component's outline. At the rim the map bends the backdrop inward, with a falloff towards the center. Browsers without SVG backdrop support use the CSS material. Both paths work without WebGL.
+- Cards, forms and text remain in the content layer. Reduced motion takes precedence over springs and transition duration. Increased contrast and reduced transparency make surfaces opaque.
+
+## Sources
+
+- The component sources and adapted examples come from the official [Radix Nova registry](https://ui.shadcn.com/r/styles/radix-nova/registry.json). Toast comes from the [Base Nova registry](https://ui.shadcn.com/r/styles/base-nova/toast.json). Data Table, Date Picker and Typography are installable Meniscus implementations of shadcn documentation recipes. See [the shadcn MIT license](./LICENSE.shadcn.md).
+- [shadcn Registry](https://ui.shadcn.com/docs/registry) and [Namespaces](https://ui.shadcn.com/docs/registry/namespace)
+- Apple Human Interface Guidelines on [Materials](https://developer.apple.com/design/human-interface-guidelines/materials) and [Motion](https://developer.apple.com/design/human-interface-guidelines/motion)
+- The local Sleep 3 web renderer and native switch and menu provided the switch formula, capsule dimensions, spring tuning and droplet geometry.

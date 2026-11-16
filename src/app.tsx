@@ -1,0 +1,294 @@
+import * as React from "react"
+import {
+  ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check, ChevronRight, Command, Copy,
+  Github, Menu, Search, SlidersHorizontal, X,
+} from "lucide-react"
+import catalog from "./catalog.json"
+import { MenuDemo, SwitchDemo, TabsDemo } from "@/examples/glass-demos"
+import { Appearance, useAppearance } from "./appearance"
+
+const repository = "https://github.com/chi2l3s/meniscus-ui"
+const componentHref = (name: string) => "#components/" + name
+const loaders = import.meta.glob<{ default: React.ComponentType }>("./examples/upstream/*-example.tsx")
+const source = import.meta.glob<string>("./examples/upstream/*-example.tsx", { query: "?raw", import: "default" })
+const manual = import.meta.glob<{ default: React.ComponentType }>("./examples/manual/*-example.tsx")
+const manualSource = import.meta.glob<string>("./examples/manual/*-example.tsx", { query: "?raw", import: "default" })
+const demoOverrides: Record<string,React.ComponentType> = { switch: SwitchDemo, tabs: TabsDemo, "dropdown-menu": MenuDemo }
+const refractivePreviews = new Set([
+  "alert-dialog","combobox","command","context-menu","date-picker","dialog","drawer","hover-card",
+  "menubar","navigation-menu","popover","select","sheet","sidebar","toast",
+])
+const exampleNames = new Map(catalog.map(({name}) => {
+  const key = "./examples/upstream/" + name + "-example.tsx"
+  const manualKey = "./examples/manual/" + name + "-example.tsx"
+  const loader = loaders[key] ?? manual[manualKey]
+  return [name, { Component: demoOverrides[name] ?? (loader ? React.lazy(loader) : undefined), code: source[key] ?? manualSource[manualKey] }]
+}))
+const featured = [
+  { id: "switch", label: "Switch", copy: "A lens that expands under your finger and bends the color of the track." },
+  { id: "tabs", label: "Tabs", copy: "A draggable selection capsule that follows your gesture across tabs." },
+  { id: "dropdown-menu", label: "Dropdown Menu", copy: "An anchored surface that stretches from its trigger and clips to the glass." },
+]
+const setup = () => JSON.stringify({registries:{"@meniscus": location.origin + "/r/{name}.json"}},null,2)
+const install = (name: string) => "npx shadcn@latest add @meniscus/" + name
+
+function Logo() {
+  return <span className="brand-icon" aria-hidden><svg viewBox="0 0 32 32" width="32" height="32" fill="none">
+    <defs><linearGradient id="logo-ink" x1="4" x2="29" y1="2" y2="30" gradientUnits="userSpaceOnUse"><stop stopColor="#a697e5"/><stop offset="1" stopColor="#5d459f"/></linearGradient></defs>
+    <rect x="1" y="1" width="30" height="30" rx="9" fill="url(#logo-ink)" />
+    <path d="M7.5 21.5v-8.1c0-2 2.5-2.9 3.8-1.4l4.7 5.5 4.7-5.5c1.3-1.5 3.8-.6 3.8 1.4v8.1" stroke="#fff" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M5 9.5a7 7 0 0 1 6.5-6h9" stroke="#eee5ff" strokeOpacity=".55" strokeLinecap="round"/>
+  </svg></span>
+}
+
+function Code({ value, title = "Terminal" }: { value: string; title?: string }) {
+  const [status,setStatus] = React.useState("")
+  const timer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  React.useEffect(() => () => clearTimeout(timer.current), [])
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(value)
+      setStatus("Copied")
+    } catch { setStatus("Select the code to copy it") }
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => setStatus(""),1600)
+  }
+  return <div className="code-block">
+    <div className="code-top"><span>{title}</span><button onClick={copy} aria-label="Copy code">
+      {status === "Copied" ? <Check size={15}/> : <Copy size={15}/>}<span aria-live="polite">{status || "Copy"}</span>
+    </button></div>
+    <pre><code>{value}</code></pre>
+  </div>
+}
+
+function ExampleSource({ load, snippet }: { load?: () => Promise<string>; snippet: string }) {
+  const [code,setCode] = React.useState(load ? "" : snippet)
+  React.useEffect(() => {
+    let live = true
+    load?.().then(value=>{ if (live) setCode(value) },()=>{ if (live) setCode("// The example source could not be loaded.") })
+    return () => { live = false }
+  },[load])
+  return code ? <Code value={code} title={load ? "Catalog demo source" : "Example"}/> : <p role="status">Loading source…</p>
+}
+
+class PreviewBoundary extends React.Component<React.PropsWithChildren, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  render() {
+    return this.state.failed
+      ? <p role="alert">This preview could not load. Reload to try again.</p>
+      : this.props.children
+  }
+}
+
+function useRoute() {
+  const get = () => location.hash.replace(/^#\/?/,"")
+  const [route,setRoute] = React.useState(get)
+  React.useEffect(() => {
+    const update = () => {
+      setRoute(get())
+      scrollTo(0,0)
+    }
+    window.addEventListener("hashchange",update)
+    return () => window.removeEventListener("hashchange",update)
+  },[])
+  return route
+}
+
+function SearchDialog({ dialog }: { dialog: React.RefObject<HTMLDialogElement | null> }) {
+  const [query,setQuery] = React.useState("")
+  const [index,setIndex] = React.useState(0)
+  const list = catalog.filter(item => (item.title+" "+item.description).toLowerCase().includes(query.trim().toLowerCase()))
+  const visible = list.slice(0,12)
+  function go(name: string) {
+    dialog.current?.close()
+    location.hash = componentHref(name)
+  }
+  return <dialog className="search-dialog" ref={dialog}
+    onClick={e=>{ if(e.target===e.currentTarget) dialog.current?.close() }}
+    aria-label="Search components"
+    onClose={()=>{setQuery("");setIndex(0)}}>
+    <div className="search-inner">
+      <div className="search-input"><Search size={20}/>
+        <input autoFocus aria-label="Search components" placeholder="Search components…" value={query}
+          role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="search-results"
+          aria-activedescendant={visible[index] ? "result-"+visible[index].name : undefined}
+          onChange={e=>{setQuery(e.target.value);setIndex(0)}}
+          onKeyDown={e=>{
+            if(e.key==="ArrowDown" || e.key==="ArrowUp") {
+              e.preventDefault()
+              if (visible.length) setIndex((index+(e.key==="ArrowDown"?1:-1)+visible.length)%visible.length)
+            }
+            if (e.key==="Enter" && visible[index]) go(visible[index].name)
+          }}/>
+        <button aria-label="Close search" onClick={()=>dialog.current?.close()}><X size={18}/></button>
+      </div>
+      <div className="search-results" id="search-results" role="listbox" aria-label="Matching components">
+        {visible.map((item,i)=><div key={item.name} role="option" aria-selected={i===index}
+          id={"result-"+item.name} onMouseEnter={()=>setIndex(i)}
+          onClick={()=>go(item.name)}><span>{item.title}</span><ArrowRight size={14}/></div>)}
+        {visible.length===0 && <p>No matching components.</p>}
+      </div>
+    </div>
+  </dialog>
+}
+
+function HeroStage() {
+  return <div className="hero-stage" aria-label="Interactive Liquid Glass examples">
+    <div className="optical-field" aria-hidden><i/><i/><i/><i/></div>
+    <div className="stage-caption"><span className="live-dot"/> LIVE PREVIEW <div className="stage-action"><MenuDemo align="end"/></div></div>
+    <div className="stage-contents">
+      <SwitchDemo/>
+      <div className="stage-row"><TabsDemo compact/></div>
+    </div>
+    <div className="stage-footer">Press and hold the switch or drag the selected tab.<ArrowDownRight size={16}/></div>
+  </div>
+}
+
+function Overview() {
+  return <>
+    <section className="overview-intro">
+      <div className="eyebrow"><span/> AN OPEN COMPONENT REGISTRY</div>
+      <h1>Liquid Glass<br/><em>for the web.</em></h1>
+      <p>Shadcn components with refractive surfaces, tactile controls and motion that follows your touch.</p>
+      <div className="intro-actions">
+        <a className="catalog-primary" href="#components">Browse components <ArrowRight size={17}/></a>
+        <a className="catalog-secondary" href="#installation">Installation <ArrowUpRight size={16}/></a>
+      </div>
+    </section>
+    <HeroStage/>
+    <section className="featured">
+      <div className="section-top"><h2>Shape, light, and motion</h2><a href="#components">All {catalog.length} components <ArrowRight size={16}/></a></div>
+      <div className="feature-grid">{featured.map((item,index)=><a key={item.id} href={componentHref(item.id)}>
+        <div className={"feature-icon feature-"+index}><span/></div>
+        <h3>{item.label}<ArrowUpRight size={15}/></h3><p>{item.copy}</p>
+      </a>)}</div>
+    </section>
+  </>
+}
+
+function Directory() {
+  const [query,setQuery] = React.useState("")
+  const visible = catalog.filter(item=>item.title.toLowerCase().includes(query.toLowerCase().trim()))
+  return <>
+    <div className="page-intro"><h1>Components</h1><p>Explore {catalog.length} live examples from the shadcn component directory.</p></div>
+    <label className="directory-filter"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Filter components" aria-label="Filter components"/></label>
+    <div className="directory-grid">{visible.map(item=><a key={item.name} href={componentHref(item.name)}>
+      <h2>{item.title}<ChevronRight size={16}/></h2><p>{item.description}</p>
+    </a>)}</div>
+    {!visible.length && <p>No matching components.</p>}
+  </>
+}
+
+function Installation() {
+  return <div className="docs">
+    <div className="page-intro"><h1>Installation</h1><p>Copy individual components into a React 19 project with shadcn/ui and Tailwind CSS 4.</p></div>
+    <h2>Initialize shadcn</h2><p>Run this in your project if you don’t already have a <code>components.json</code>.</p>
+    <Code value="npx shadcn@latest init" />
+    <h2>Register the namespace</h2><p>Merge this entry into your <code>components.json</code>. The address uses the origin of this catalog.</p>
+    <Code value={setup()} title="components.json"/>
+    <h2>Add a component</h2><p>The CLI resolves Meniscus dependencies and inserts the shared glass rules into your configured stylesheet.</p>
+    <Code value={install("switch")}/>
+    <h2>Material settings</h2><p>Set these custom properties on the document root so portaled menus and dialogs inherit the same palette. Choose system, full, or reduced movement using <code>data-meniscus-motion</code>.</p>
+    <Code value={'html {\n  --meniscus-pigment: #6555c7;\n  --meniscus-glass: 1;\n  --meniscus-motion: 1;\n}'} title="CSS"/>
+    <p className="docs-links"><a href="https://ui.shadcn.com/docs/registry/namespace">shadcn namespaces <ArrowUpRight size={14}/></a>
+      <a href="https://developer.apple.com/design/human-interface-guidelines/materials">Apple HIG materials <ArrowUpRight size={14}/></a></p>
+  </div>
+}
+
+function ComponentPage({ name }: { name: string }) {
+  const item = catalog.find(item=>item.name===name)
+  const [view,setView] = React.useState<"preview"|"code">("preview")
+  if (!item) return <Directory/>
+  const example = exampleNames.get(name)
+  const Demo = example?.Component
+  const syntax = (
+    name === "switch" ? 'import { Switch } from "@/components/ui/switch"\n\n<Switch aria-label="Ambient mode" defaultChecked />' :
+    name === "tabs" ? 'import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"\n\n<Tabs defaultValue="grid">\n  <TabsList aria-label="Layout">\n    <TabsTrigger value="grid">Grid</TabsTrigger>\n    <TabsTrigger value="list">List</TabsTrigger>\n  </TabsList>\n  <TabsContent value="grid">Grid layout</TabsContent>\n  <TabsContent value="list">List layout</TabsContent>\n</Tabs>' :
+    'import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu"\n\n<DropdownMenu>\n  <DropdownMenuTrigger>Display</DropdownMenuTrigger>\n  <DropdownMenuContent>\n    <DropdownMenuItem>Compact</DropdownMenuItem>\n    <DropdownMenuItem>Comfortable</DropdownMenuItem>\n  </DropdownMenuContent>\n</DropdownMenu>'
+  )
+  const index = catalog.indexOf(item)
+  const previous = catalog[index-1]
+  const next = catalog[index+1]
+  return <>
+    <div className="page-intro">
+      <div className="crumb"><a href="#components">Components</a><ChevronRight size={14}/><span>{item.title}</span></div>
+      <h1>{item.title}</h1><p>{item.description}</p>
+      <a className="upstream-link" href={"https://ui.shadcn.com/docs/components/"+name}>Upstream documentation <ArrowUpRight size={13}/></a>
+    </div>
+    <div className="preview-controls"><button aria-pressed={view==="preview"} onClick={()=>setView("preview")}>Preview</button>
+      <button aria-pressed={view==="code"} onClick={()=>setView("code")}>Code</button></div>
+    {view==="preview" ? <div className={"component-stage" + (demoOverrides[name] ? " optical-demo" : refractivePreviews.has(name) ? " refractive-stage" : "")}>
+      <PreviewBoundary>
+        <React.Suspense fallback={<p role="status">Loading example…</p>}>{Demo && <Demo/>}</React.Suspense>
+      </PreviewBoundary>
+    </div> : <ExampleSource load={example?.code} snippet={syntax}/>}
+    <section className="component-install">
+      <h2>Installation</h2><p>Configure <a href="#installation">the registry namespace</a>, then run the CLI.</p>
+      <Code value={install(name)}/>
+    </section>
+    <nav className="component-neighbors" aria-label="Adjacent components">
+      {previous && <a href={componentHref(previous.name)}><ArrowLeft size={15}/>{previous.title}</a>}
+      {next && <a href={componentHref(next.name)}>{next.title}<ArrowRight size={15}/></a>}
+    </nav>
+  </>
+}
+
+export function App() {
+  const route = useRoute()
+  const dialog = React.useRef<HTMLDialogElement>(null)
+  const [navigation,setNavigation] = React.useState(false)
+  const [settings,setSettings] = React.useState(false)
+  const appearance = useAppearance()
+  const current = route.startsWith("components/") ? route.split("/")[1] : ""
+  React.useEffect(() => {
+    const open = (e:KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase()==="k") {
+        e.preventDefault()
+        if (!dialog.current?.open) dialog.current?.showModal()
+      }
+    }
+    window.addEventListener("keydown",open)
+    return () => window.removeEventListener("keydown",open)
+  },[])
+  return <>
+    <a href="#main" className="skip" onClick={event=>{
+      event.preventDefault()
+      const main = document.getElementById("main")
+      main?.focus()
+      main?.scrollIntoView()
+    }}>Skip to content</a>
+    <header className="topbar">
+      <a className="brand" href="#overview"><Logo/>Meniscus <span>UI</span></a>
+      <nav className="top-nav" aria-label="Primary">
+        <a href="#overview" aria-current={!route||route==="overview"?"page":undefined}>Overview</a>
+        <a href="#components" aria-current={route.startsWith("components")?"page":undefined}>Components</a>
+        <a href="#installation" aria-current={route==="installation"?"page":undefined}>Installation</a>
+      </nav>
+      <div className="top-actions">
+        <button className="icon-button global-search" onClick={()=>dialog.current?.showModal()} aria-label="Search components"><Search size={18}/></button>
+        <a className="icon-button repo-link" href={repository} aria-label="GitHub repository"><Github size={18}/></a>
+        <button className="appearance-button" aria-label="Appearance" aria-expanded={settings} aria-controls="appearance" onClick={()=>setSettings(!settings)}><SlidersHorizontal size={17}/><span>Appearance</span></button>
+        <button className="icon-button mobile-menu" aria-label={navigation?"Close navigation":"Open navigation"} aria-expanded={navigation} aria-controls="site-navigation" onClick={()=>setNavigation(!navigation)}>{navigation?<X size={20}/>:<Menu size={20}/>}</button>
+      </div>
+      {settings && <Appearance {...appearance} close={()=>setSettings(false)}/>}
+    </header>
+    <div className="site-layout">
+      <aside id="site-navigation" className={"site-sidebar"+(navigation?" visible":"")}>
+        <button className="search-launch" onClick={()=>dialog.current?.showModal()}><Search size={16}/><span>Search components</span><kbd>Ctrl K</kbd></button>
+        <nav aria-label="Documentation" onClick={()=>setNavigation(false)}>
+          <div className="sidebar-heading">Get started</div>
+          <a href="#overview" aria-current={!route||route==="overview"?"page":undefined}><BookOpen size={15}/>Overview</a>
+          <a href="#installation" aria-current={route==="installation"?"page":undefined}><Command size={15}/>Installation</a>
+          <div className="sidebar-heading component-heading"><a href="#components">Components</a><span>{catalog.length}</span></div>
+          {catalog.map(item=><a key={item.name} href={componentHref(item.name)} aria-current={current===item.name?"page":undefined}>{item.title}</a>)}
+        </nav>
+      </aside>
+      <main id="main" className={!route || route==="overview" ? "site-main home-main" : "site-main"} tabIndex={-1}>
+        {route==="installation"?<Installation/>:route==="components"?<Directory/>:current?<ComponentPage name={current} key={current}/>:<Overview/>}
+        <footer className="site-footer"><a href="#overview">Meniscus UI</a><span>Built for shadcn/ui</span></footer>
+      </main>
+    </div>
+    <SearchDialog dialog={dialog}/>
+  </>
+}

@@ -1,0 +1,212 @@
+/* Shared rules installed with each Meniscus component. */
+:root {
+  --meniscus-glass: 1;
+  --meniscus-motion: 1;
+  --meniscus-pigment: #6555c7;
+  --meniscus-track: #9593a3;
+  --meniscus-lens: #e9e8f1;
+  --meniscus-surface: var(--popover, #fff);
+  --meniscus-ink-color: var(--popover-foreground, #201b2e);
+  --meniscus-pane: color-mix(in srgb, var(--meniscus-surface) calc(100% - 22% * var(--meniscus-glass)), transparent);
+  --meniscus-edge: color-mix(in srgb, white 55%, transparent);
+  --meniscus-seam: color-mix(in srgb, var(--meniscus-ink-color) 15%, transparent);
+}
+.dark, [data-meniscus-tone="dark"] {
+  --meniscus-track: #6c697a;
+  --meniscus-edge: color-mix(in srgb, white 23%, transparent);
+}
+.meniscus-switch {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  appearance: none;
+  box-sizing: border-box;
+  vertical-align: middle;
+  width: 51px;
+  height: 31px;
+  border-radius: 99px;
+  background: var(--meniscus-track);
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.meniscus-switch[data-size="sm"] { width: 38px; height: 23px }
+.meniscus-switch[data-state="checked"] { background: var(--meniscus-pigment) }
+.meniscus-switch:disabled { cursor: not-allowed }
+.meniscus-switch-thumb {
+  width: 51%;
+  height: 81%;
+  position: absolute;
+  top: 9.5%;
+  inset-inline-start: 6%;
+  pointer-events: none;
+  border-radius: inherit;
+  background: white;
+  box-shadow: 0 1px 3px #17132b32;
+}
+.meniscus-switch[data-state="checked"] .meniscus-switch-thumb { inset-inline-start: 43% }
+.meniscus-switch-canvas {
+  display: none;
+  pointer-events: none;
+  position: absolute;
+  width: 154.902%;
+  max-width: none;
+  height: 148.387%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.meniscus-switch:dir(rtl) .meniscus-switch-canvas { transform: translate(-50%, -50%) scaleX(-1) }
+.meniscus-switch[data-optics] { background: transparent }
+.meniscus-switch[data-optics] .meniscus-switch-thumb { visibility: hidden }
+.meniscus-switch[data-optics] .meniscus-switch-canvas { display: block }
+
+.meniscus-tabs-list {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  width: fit-content;
+  isolation: isolate;
+  border-radius: 999px;
+  padding: 4px;
+}
+.meniscus-tabs-list[data-orientation="vertical"] { flex-direction: column; align-items: stretch }
+.meniscus-tab-tray::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--meniscus-surface) calc(100% - 48% * var(--meniscus-glass)), transparent);
+  box-shadow: inset 0 1px var(--meniscus-edge), 0 0 0 1px var(--meniscus-seam);
+  backdrop-filter: blur(calc(11px * var(--meniscus-glass))) saturate(1.25);
+}
+.meniscus-tabs-trigger {
+  cursor: pointer;
+  position: relative;
+  flex: 1;
+  white-space: nowrap;
+  border-radius: inherit;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: .4rem;
+  padding: .42rem .8rem;
+  min-height: 2rem;
+  font-size: .875rem;
+  font-weight: 550;
+  touch-action: pan-y;
+}
+.meniscus-tabs-list[data-orientation="vertical"] .meniscus-tabs-trigger { touch-action: pan-x }
+.meniscus-tabs-trigger:not([data-state="active"]) { opacity: .76 }
+.meniscus-tab-line { padding: 0; border-radius: 0; border-bottom: 1px solid var(--meniscus-seam) }
+.meniscus-tab-line .meniscus-tabs-trigger[data-state="active"] { box-shadow: inset 0 -2px var(--meniscus-pigment) }
+.meniscus-tab-lens {
+  --meniscus-refraction: initial;
+  --meniscus-material-blur: initial;
+  position: absolute;
+  visibility: hidden;
+  z-index: -1;
+  pointer-events: none;
+  top: 0;
+  left: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--meniscus-surface) calc(91% - 25% * var(--meniscus-glass)), var(--meniscus-pigment));
+  background: color-mix(in srgb, color-mix(in srgb, var(--meniscus-surface) 68%, var(--meniscus-pigment)) calc(100% - 65% * var(--meniscus-glass)), transparent);
+  box-shadow: inset 0 0 0 1px var(--meniscus-edge), inset 0 1px 3px var(--meniscus-edge), 0 2px 8px #130e2929;
+  backdrop-filter: var(--meniscus-refraction, blur(0px)) blur(calc(var(--meniscus-material-blur, 3px) * var(--meniscus-glass))) saturate(1.15);
+}
+[data-slot="dropdown-menu-content"],
+[data-slot="dropdown-menu-sub-content"],
+[data-slot="context-menu-content"],
+[data-slot="context-menu-sub-content"],
+[data-slot="menubar-content"],
+[data-slot="menubar-sub-content"],
+[data-slot="navigation-menu-viewport"],
+[data-slot="command-dialog"],
+[data-slot="combobox-content"],
+[data-slot="select-content"],
+[data-slot="popover-content"],
+[data-slot="hover-card-content"],
+[data-slot="tooltip-content"],
+[data-slot="dialog-content"],
+[data-slot="alert-dialog-content"],
+[data-slot="sheet-content"],
+[data-slot="drawer-content"],
+[data-slot="toast"],
+[data-meniscus-optical] {
+  --meniscus-refraction: initial;
+  --meniscus-material-blur: initial;
+  background: var(--meniscus-pane);
+  background:
+    linear-gradient(153deg, #ffffff14, transparent 40%, #18132412),
+    color-mix(in srgb, var(--meniscus-surface) calc(100% - 32% * var(--meniscus-glass)), transparent);
+  box-shadow: inset 0 1px 0 var(--meniscus-edge), inset 0 -1px 0 #24172921, inset 0 0 0 1px var(--meniscus-seam), 0 8px 30px #21183229;
+  backdrop-filter: var(--meniscus-refraction, blur(0px)) blur(calc(var(--meniscus-material-blur, 10px) * var(--meniscus-glass))) saturate(1.25);
+  --tw-animation-duration: calc(170ms * var(--meniscus-motion));
+}
+[data-slot="tooltip-content"] { background: var(--foreground, #191724); color: var(--background, #fff) }
+
+.meniscus-morph-menu {
+  position: relative;
+  overflow: visible;
+  isolation: isolate;
+}
+.meniscus-morph-menu[data-slot="dropdown-menu-content"] { background: none; box-shadow: none; backdrop-filter: none }
+.meniscus-morph-menu::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: var(--meniscus-bleed, 0px);
+  clip-path: var(--meniscus-material-contour, inset(0 round 25px));
+  background: var(--meniscus-pane);
+  background: linear-gradient(150deg, #ffffff19, transparent 48%, #1f13350c),
+    color-mix(in srgb, var(--meniscus-surface) calc(100% - 34% * var(--meniscus-glass)), transparent);
+  backdrop-filter: var(--meniscus-refraction, blur(0px)) blur(calc(var(--meniscus-material-blur, 9px) * var(--meniscus-glass))) saturate(1.30);
+  opacity: var(--meniscus-menu-visibility, 1);
+  pointer-events: none;
+}
+.meniscus-menu-ink {
+  clip-path: var(--meniscus-contour, none);
+  opacity: var(--meniscus-ink, 1);
+  max-height: inherit;
+  overflow: auto;
+}
+.meniscus-menu-rim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  color: color-mix(in srgb, white 74%, var(--meniscus-ink-color));
+  opacity: var(--meniscus-menu-visibility, 1);
+  pointer-events: none;
+}
+.meniscus-morph-menu[data-meniscus-slotted] { clip-path: var(--meniscus-contour, none) }
+[data-meniscus-anchor]:not(:focus-visible) { opacity: var(--meniscus-trigger-opacity, 1) }
+.meniscus-morph-menu[data-state="closed"] { animation: meniscus-menu-exit calc(.46s * var(--meniscus-motion)) both; pointer-events: none }
+.meniscus-morph-menu[data-state="closed"][data-meniscus-immediate] { animation: none }
+@keyframes meniscus-menu-exit { from { --meniscus-exit: 0 } to { --meniscus-exit: 1 } }
+
+[data-meniscus-motion="reduce"] *, [data-meniscus-motion="reduce"] *::before, [data-meniscus-motion="reduce"] *::after {
+  animation-duration: .001ms !important;
+  transition-duration: .001ms !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-meniscus-motion="full"]) *, :root:not([data-meniscus-motion="full"]) *::before, :root:not([data-meniscus-motion="full"]) *::after {
+    animation-duration: .001ms !important;
+    transition-duration: .001ms !important;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root { --meniscus-glass: 0 !important }
+}
+@media (forced-colors: active) {
+  .meniscus-switch { forced-color-adjust: none; outline: 1px solid ButtonText }
+  .meniscus-switch[data-optics] { background: ButtonFace }
+  .meniscus-switch[data-state="checked"] { background: Highlight }
+  .meniscus-switch[data-optics] .meniscus-switch-thumb { visibility: visible; background: ButtonText }
+  .meniscus-switch[data-optics] .meniscus-switch-canvas { display: none }
+  .meniscus-tab-lens { background: Highlight }
+  .meniscus-tabs-trigger[data-state="active"] { color: HighlightText }
+}
