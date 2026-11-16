@@ -1,10 +1,11 @@
 import * as React from "react"
 import {
-  ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check, ChevronRight, Command, Copy,
+  ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check, ChevronRight, Command, Copy,
   Github, Menu, Search, SlidersHorizontal, X,
 } from "lucide-react"
 import catalog from "./catalog.json"
-import { ExposureDemo, MenuDemo, SwitchDemo, TabsDemo } from "@/examples/glass-demos"
+import { MenuDemo, SwitchDemo, TabsDemo } from "@/examples/glass-demos"
+import { HeroStage } from "@/examples/hero-stage"
 import { Appearance, useAppearance } from "./appearance"
 
 const repository = "https://github.com/chi2l3s/meniscus-ui"
@@ -134,19 +135,7 @@ function SearchDialog({ dialog }: { dialog: React.RefObject<HTMLDialogElement | 
   </dialog>
 }
 
-function HeroStage() {
-  return <div className="hero-stage" aria-label="Interactive Liquid Glass examples">
-    <div className="optical-field" aria-hidden><i/><i/><i/><i/></div>
-    <div className="stage-caption"><span className="live-dot"/> LIVE PREVIEW <div className="stage-action"><MenuDemo align="end"/></div></div>
-    <div className="stage-contents">
-      <div className="stage-controls"><SwitchDemo/><ExposureDemo/></div>
-      <div className="stage-row"><TabsDemo compact/></div>
-    </div>
-    <div className="stage-footer">Hold the switch, drag a tab, or adjust exposure.<ArrowDownRight size={16}/></div>
-  </div>
-}
-
-function Overview() {
+function Overview({ settings }: { settings: ReturnType<typeof useAppearance>["settings"] }) {
   return <>
     <section className="overview-intro">
       <div className="eyebrow"><span/> AN OPEN COMPONENT REGISTRY</div>
@@ -157,7 +146,7 @@ function Overview() {
         <a className="catalog-secondary" href="#installation">Installation <ArrowUpRight size={16}/></a>
       </div>
     </section>
-    <HeroStage/>
+    <HeroStage motion={settings.motion} reduction={settings.reduction}/>
     <section className="featured">
       <div className="section-top"><h2>Shape, light, and motion</h2><a href="#components">All {catalog.length} components <ArrowRight size={16}/></a></div>
       <div className="feature-grid">{featured.map((item,index)=><a key={item.id} href={componentHref(item.id)}>
@@ -224,7 +213,7 @@ function PreviewBackdrop() {
 function ComponentPage({ name }: { name: string }) {
   const item = catalog.find(item=>item.name===name)
   const [view,setView] = React.useState<"preview"|"code">("preview")
-  const [backdrop,setBackdrop] = React.useState(() => name === "dropdown-menu" || name === "slider" || name === "switch")
+  const [backdrop,setBackdrop] = React.useState(false)
   if (!item) return <Directory/>
   const example = exampleNames.get(name)
   const Demo = example?.Component
@@ -314,7 +303,7 @@ export function App() {
         </nav>
       </aside>
       <main id="main" className={!route || route==="overview" ? "site-main home-main" : "site-main"} tabIndex={-1}>
-        {route==="installation"?<Installation/>:route==="components"?<Directory/>:current?<ComponentPage name={current} key={current}/>:<Overview/>}
+        {route==="installation"?<Installation/>:route==="components"?<Directory/>:current?<ComponentPage name={current} key={current}/>:<Overview settings={appearance.settings}/>}
         <footer className="site-footer"><a href="#overview">Meniscus UI</a><span>Built for shadcn/ui</span></footer>
       </main>
     </div>

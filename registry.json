@@ -622,7 +622,6 @@
           "--meniscus-ink-color": "var(--popover-foreground, #16161a)",
           "--meniscus-fill": "0%",
           "--meniscus-pane": "color-mix(in srgb, var(--meniscus-surface) var(--meniscus-fill), transparent)",
-          "--meniscus-text-glass": "contrast(.66) brightness(1.16)",
           "--meniscus-edge": "#ffffff91",
           "--meniscus-seam": "#10182230",
           "--meniscus-card": "var(--card, var(--meniscus-surface))",
@@ -639,6 +638,7 @@
           "--meniscus-press-scale": ".97",
           "--meniscus-slider-lift": "1.19",
           "--meniscus-ease": "cubic-bezier(.23, 1, .32, 1)",
+          "--meniscus-release-ease": "cubic-bezier(.16, 1.26, .36, 1)",
           "--meniscus-sheet-ease": "cubic-bezier(.32, .72, 0, 1)"
         },
         ".dark, [data-meniscus-tone=\"dark\"]": {
@@ -649,8 +649,7 @@
           "--meniscus-keyboard": "color-mix(in srgb, var(--meniscus-pigment) 34%, var(--meniscus-surface))",
           "--meniscus-keyboard-ink": "#f0f8ff",
           "--meniscus-keyboard-divider": "#7cbbfa",
-          "--meniscus-keyboard-strong": "#0a5797",
-          "--meniscus-text-glass": "brightness(.67)"
+          "--meniscus-keyboard-strong": "#0a5797"
         },
         ".meniscus-switch": {
           "position": "relative",
@@ -786,12 +785,8 @@
           "--meniscus-material-blur": "initial",
           "background": "var(--meniscus-pane)",
           "box-shadow": "inset 0 1px 0 var(--meniscus-edge), inset 0 -1px 0 #14202d21, inset 0 0 0 1px var(--meniscus-seam), 0 8px 30px #13213129",
-          "backdrop-filter": "var(--meniscus-refraction, blur(0px)) blur(calc(var(--meniscus-material-blur, 9px) * var(--meniscus-glass) * var(--meniscus-blur-multiplier, 2.4))) var(--meniscus-text-glass)",
+          "backdrop-filter": "var(--meniscus-refraction, blur(0px)) blur(calc(var(--meniscus-material-blur, 9px) * var(--meniscus-glass) * var(--meniscus-blur-multiplier, 1)))",
           "--tw-animation-duration": "calc(170ms * var(--meniscus-motion))"
-        },
-        "[data-meniscus-optical]": {
-          "--meniscus-blur-multiplier": "1",
-          "--meniscus-text-glass": "brightness(1)"
         },
         "[data-slot=\"tooltip-content\"]": {
           "background": "var(--foreground, #191724)",
@@ -801,14 +796,14 @@
           "font-size": ".8rem"
         },
         "[data-slot=\"dialog-content\"], [data-slot=\"alert-dialog-content\"], [data-slot=\"sheet-content\"], [data-slot=\"drawer-content\"]": {
-          "--meniscus-blur-multiplier": "3.6"
+          "--meniscus-blur-multiplier": "2.4"
         },
         ".meniscus-morph-menu": {
           "position": "relative",
           "overflow": "visible",
           "isolation": "isolate"
         },
-        ".meniscus-morph-menu[data-slot=\"dropdown-menu-content\"]": {
+        ".meniscus-morph-menu:is([data-slot=\"dropdown-menu-content\"], [data-slot=\"dropdown-menu-sub-content\"])": {
           "background": "none",
           "box-shadow": "none",
           "backdrop-filter": "none"
@@ -820,7 +815,7 @@
           "inset": "var(--meniscus-bleed, 0px)",
           "clip-path": "var(--meniscus-material-contour, inset(0 round 25px))",
           "background": "var(--meniscus-pane)",
-          "backdrop-filter": "var(--meniscus-refraction, blur(0px)) blur(calc(var(--meniscus-material-blur, 7px) * var(--meniscus-glass) * 2.4)) var(--meniscus-text-glass)",
+          "backdrop-filter": "var(--meniscus-refraction, blur(0px)) blur(calc(var(--meniscus-material-blur, 9px) * var(--meniscus-glass)))",
           "opacity": "var(--meniscus-menu-visibility, 1)",
           "pointer-events": "none"
         },
@@ -847,8 +842,11 @@
           "opacity": "var(--meniscus-trigger-opacity, 1)"
         },
         ".meniscus-morph-menu[data-state=\"closed\"]": {
-          "animation": "meniscus-menu-exit calc(.46s * var(--meniscus-motion)) both",
+          "animation": "meniscus-menu-exit calc(.42s * var(--meniscus-motion)) both",
           "pointer-events": "none"
+        },
+        ".meniscus-morph-menu[data-slot=\"dropdown-menu-sub-content\"][data-state=\"closed\"]": {
+          "animation-duration": "calc(.36s * var(--meniscus-motion))"
         },
         ".meniscus-morph-menu[data-state=\"closed\"][data-meniscus-immediate]": {
           "animation": "none"
@@ -933,15 +931,13 @@
           "background-color": "var(--meniscus-keyboard)",
           "color": "var(--meniscus-keyboard-ink)"
         },
-        ":where([data-slot]):is([role^=\"menuitem\"], [data-slot=\"select-item\"]):focus-visible": {
-          "text-decoration": "underline",
-          "text-underline-offset": ".25em",
-          "text-decoration-thickness": ".1em"
+        ":where([data-slot]):is([role^=\"menuitem\"], [data-slot=\"select-item\"])": {
+          "transition": "background-color calc(120ms * var(--meniscus-motion)) ease-out"
         },
-        ":where([data-slot]):is([role^=\"menuitem\"], [data-slot=\"select-item\"]):is(:hover, [data-highlighted])": {
-          "background-color": "transparent"
+        ":where([data-slot]):is([role^=\"menuitem\"], [data-slot=\"select-item\"]):not([data-disabled]):is([data-highlighted], :focus-visible, [aria-expanded=\"true\"])": {
+          "background-color": "color-mix(in srgb, var(--meniscus-ink-color) 12%, transparent)"
         },
-        ":where([data-slot]):is(a[href]):focus-visible": {
+        ":where([data-slot]):is(a[href]):not([role^=\"menuitem\"], [data-slot=\"select-item\"]):focus-visible": {
           "text-decoration": "underline",
           "text-underline-offset": ".23em"
         },
@@ -956,12 +952,14 @@
         "[data-slot]:is([aria-invalid=\"true\"], [data-invalid=\"true\"]):is(input, textarea, select, button, [data-slot=\"input-group\"])": {
           "border-color": "var(--destructive, #c52931)"
         },
-        ":where(.meniscus-button, [data-slot=\"toggle\"], [data-slot=\"toggle-group-item\"], [data-slot=\"select-trigger\"], [data-slot=\"sidebar-menu-button\"], [data-slot=\"navigation-menu-trigger\"], [data-slot=\"menubar-trigger\"], [data-slot=\"pagination-link\"], [data-slot=\"dialog-close\"], [data-slot=\"sheet-close\"], [data-slot=\"toast-action\"], [data-slot=\"toast-close\"], [data-slot=\"questionnaire-choice\"])": {
+        ":where(.meniscus-button, [data-slot=\"toggle\"], [data-slot=\"toggle-group-item\"], [data-slot=\"select-trigger\"], [data-slot=\"dropdown-menu-trigger\"], [data-slot=\"sidebar-menu-button\"], [data-slot=\"navigation-menu-trigger\"], [data-slot=\"menubar-trigger\"], [data-slot=\"pagination-link\"], [data-slot=\"dialog-close\"], [data-slot=\"sheet-close\"], [data-slot=\"toast-action\"], [data-slot=\"toast-close\"], [data-slot=\"questionnaire-choice\"])": {
           "touch-action": "manipulation",
-          "transition": "scale calc(140ms * var(--meniscus-motion)) var(--meniscus-ease), background-color calc(140ms * var(--meniscus-motion)) ease, color calc(140ms * var(--meniscus-motion)) ease"
+          "transition": "scale calc(210ms * var(--meniscus-motion)) var(--meniscus-release-ease), background-color calc(140ms * var(--meniscus-motion)) ease, color calc(140ms * var(--meniscus-motion)) ease"
         },
-        ":where(.meniscus-button, [data-slot=\"toggle\"], [data-slot=\"toggle-group-item\"], [data-slot=\"select-trigger\"], [data-slot=\"sidebar-menu-button\"], [data-slot=\"navigation-menu-trigger\"], [data-slot=\"menubar-trigger\"], [data-slot=\"pagination-link\"], [data-slot=\"dialog-close\"], [data-slot=\"sheet-close\"], [data-slot=\"toast-action\"], [data-slot=\"toast-close\"], [data-slot=\"questionnaire-choice\"]):active:not(:disabled):not([aria-disabled=\"true\"]):not([data-disabled])": {
-          "scale": "var(--meniscus-press-scale)"
+        ":where(.meniscus-button, [data-slot=\"toggle\"], [data-slot=\"toggle-group-item\"], [data-slot=\"select-trigger\"], [data-slot=\"dropdown-menu-trigger\"], [data-slot=\"sidebar-menu-button\"], [data-slot=\"navigation-menu-trigger\"], [data-slot=\"menubar-trigger\"], [data-slot=\"pagination-link\"], [data-slot=\"dialog-close\"], [data-slot=\"sheet-close\"], [data-slot=\"toast-action\"], [data-slot=\"toast-close\"], [data-slot=\"questionnaire-choice\"]):active:not(:disabled):not([aria-disabled=\"true\"]):not([data-disabled])": {
+          "scale": "var(--meniscus-press-scale)",
+          "transition-timing-function": "var(--meniscus-ease), ease, ease",
+          "transition-duration": "calc(90ms * var(--meniscus-motion)), calc(140ms * var(--meniscus-motion)), calc(140ms * var(--meniscus-motion))"
         },
         ".meniscus-button": {
           "font-variant-numeric": "tabular-nums"
@@ -1019,19 +1017,60 @@
           "max-inline-size": "100%",
           "border-radius": "var(--meniscus-pill)"
         },
-        "[data-slot=\"button-group\"][data-orientation=\"horizontal\"] > [data-slot]:first-child": {
+        "[data-slot=\"button-group\"]:not(:has(> [data-slot=\"button-group\"])) > :not([aria-hidden=\"true\"], [data-slot=\"button-group-separator\"])": {
+          "border-radius": "0"
+        },
+        "[data-slot=\"button-group\"][data-orientation=\"horizontal\"]:not(:has(> [data-slot=\"button-group\"])) > :nth-child(1 of :not([aria-hidden=\"true\"]))": {
           "border-start-start-radius": "var(--meniscus-pill)",
           "border-end-start-radius": "var(--meniscus-pill)"
         },
-        "[data-slot=\"button-group\"][data-orientation=\"horizontal\"] > [data-slot]:last-of-type": {
+        "[data-slot=\"button-group\"][data-orientation=\"horizontal\"]:not(:has(> [data-slot=\"button-group\"])) > :nth-last-child(1 of :not([aria-hidden=\"true\"]))": {
           "border-start-end-radius": "var(--meniscus-pill)",
           "border-end-end-radius": "var(--meniscus-pill)"
+        },
+        "[data-slot=\"button-group\"][data-orientation=\"horizontal\"]:not(:has(> [data-slot=\"button-group\"])) > :not([aria-hidden=\"true\"]):nth-child(n+2 of :not([aria-hidden=\"true\"]))": {
+          "border-inline-start-width": "0"
+        },
+        "[data-slot=\"button-group\"][data-orientation=\"vertical\"]:not(:has(> [data-slot=\"button-group\"])) > :nth-child(1 of :not([aria-hidden=\"true\"]))": {
+          "border-start-start-radius": "var(--meniscus-pill)",
+          "border-start-end-radius": "var(--meniscus-pill)"
+        },
+        "[data-slot=\"button-group\"][data-orientation=\"vertical\"]:not(:has(> [data-slot=\"button-group\"])) > :nth-last-child(1 of :not([aria-hidden=\"true\"]))": {
+          "border-end-start-radius": "var(--meniscus-pill)",
+          "border-end-end-radius": "var(--meniscus-pill)"
+        },
+        "[data-slot=\"button-group\"][data-orientation=\"vertical\"]:not(:has(> [data-slot=\"button-group\"])) > :not([aria-hidden=\"true\"]):nth-child(n+2 of :not([aria-hidden=\"true\"]))": {
+          "border-block-start-width": "0"
+        },
+        "[data-slot=\"button-group\"]:has(> :is([data-slot=\"input\"], [data-slot=\"input-group\"], [data-slot=\"select-trigger\"])) > :is([data-slot=\"button\"], [data-slot=\"input\"], [data-slot=\"input-group\"], [data-slot=\"select-trigger\"], [data-slot=\"button-group-text\"])": {
+          "min-block-size": "var(--meniscus-target)"
+        },
+        "[data-slot=\"button-group\"][data-orientation=\"horizontal\"]:has(> :is([data-slot=\"input\"], [data-slot=\"input-group\"], [data-slot=\"select-trigger\"])) > :is([data-slot=\"button\"], [data-slot=\"input\"], [data-slot=\"input-group\"], [data-slot=\"select-trigger\"])": {
+          "block-size": "auto"
+        },
+        "[data-slot=\"button-group\"]:has(> :is([data-slot=\"input\"], [data-slot=\"input-group\"], [data-slot=\"select-trigger\"])) > :is([data-slot=\"input\"], [data-slot=\"input-group\"], [data-slot=\"select-trigger\"], [data-slot=\"button\"][data-variant=\"outline\"], [data-slot=\"button-group-text\"]):not(:focus-within, [aria-invalid=\"true\"], :has([aria-invalid=\"true\"]))": {
+          "background-color": "var(--meniscus-control)",
+          "border-color": "var(--meniscus-seam)",
+          "box-shadow": "none"
+        },
+        "[data-slot=\"button-group\"][data-orientation] > [data-slot=\"button\"]:active:not(:disabled):not([aria-disabled=\"true\"])": {
+          "scale": "1",
+          "filter": "brightness(.91)"
+        },
+        "[data-slot=\"button-group\"] > [data-slot=\"button\"] > svg": {
+          "transition": "scale calc(160ms * var(--meniscus-motion)) var(--meniscus-release-ease)"
+        },
+        "[data-slot=\"button-group\"] > [data-slot=\"button\"]:active > svg": {
+          "scale": "var(--meniscus-press-scale)"
         },
         ":where([data-slot=\"input\"], [data-slot=\"native-select\"], [data-slot=\"textarea\"], [data-slot=\"input-group\"], [data-slot=\"select-trigger\"])": {
           "background": "var(--meniscus-control)",
           "border": "1px solid transparent",
           "border-radius": "var(--meniscus-control-radius)",
           "font-size": "var(--meniscus-font-control)"
+        },
+        ":is([data-slot=\"input\"], [data-slot=\"native-select\"], [data-slot=\"textarea\"], [data-slot=\"input-group\"])": {
+          "transition": "background-color calc(155ms * var(--meniscus-motion)) ease, border-color calc(155ms * var(--meniscus-motion)) ease"
         },
         "[data-slot=\"textarea\"]": {
           "resize": "none",
@@ -1192,7 +1231,7 @@
           "isolation": "isolate",
           "background": "#fff",
           "box-shadow": "0 2px 7px #152b4254",
-          "transition": "scale calc(155ms * var(--meniscus-motion)) var(--meniscus-ease), background-color calc(155ms * var(--meniscus-motion)) ease"
+          "transition": "scale calc(210ms * var(--meniscus-motion)) var(--meniscus-release-ease), background-color calc(155ms * var(--meniscus-motion)) ease"
         },
         "[data-slot=\"slider\"][data-orientation=\"vertical\"] [data-slot=\"slider-thumb\"]": {
           "width": "1.56rem",
@@ -1204,6 +1243,8 @@
         },
         "[data-slot=\"slider\"]:active [data-slot=\"slider-thumb\"]:focus": {
           "scale": "var(--meniscus-slider-lift)",
+          "transition-timing-function": "var(--meniscus-ease), ease",
+          "transition-duration": "calc(105ms * var(--meniscus-motion)), calc(155ms * var(--meniscus-motion))",
           "background-color": "transparent",
           "border-color": "color-mix(in srgb, var(--meniscus-pigment) 44%, white)",
           "box-shadow": "inset 0 1px 2px #ffffffd0, inset 0 -1px 2px #ffffff60, 0 2px 7px #13293f40"
@@ -1395,12 +1436,27 @@
         "[data-slot=\"dropdown-menu-content\"].meniscus-morph-menu": {
           "border-radius": "1.56rem"
         },
-        "[data-slot=\"dropdown-menu-content\"] .meniscus-menu-ink": {
+        ":is([data-slot=\"dropdown-menu-content\"], [data-slot=\"dropdown-menu-sub-content\"]) > .meniscus-menu-ink": {
           "padding": ".45rem"
         },
         ":is([data-slot=\"dropdown-menu-sub-content\"], [data-slot=\"context-menu-sub-content\"], [data-slot=\"menubar-sub-content\"])": {
-          "translate": "var(--meniscus-submenu-shift, 0px) 0",
-          "max-block-size": "var(--radix-popper-available-height)"
+          "translate": "var(--meniscus-submenu-shift, 0px) var(--meniscus-submenu-shift-y, 0px)",
+          "max-block-size": "min(var(--radix-popper-available-height, 100dvh), var(--meniscus-submenu-max-height, 100dvh))"
+        },
+        ":is([data-slot=\"context-menu-sub-content\"], [data-slot=\"menubar-sub-content\"])[data-state=\"open\"]": {
+          "animation": "meniscus-select-in calc(205ms * var(--meniscus-motion)) var(--meniscus-ease) both"
+        },
+        ":is([data-slot=\"context-menu-sub-content\"], [data-slot=\"menubar-sub-content\"])[data-state=\"closed\"]": {
+          "animation": "meniscus-select-out calc(130ms * var(--meniscus-motion)) var(--meniscus-ease) both"
+        },
+        "[data-slot=\"dropdown-menu-sub-trigger\"] > svg:last-child": {
+          "transition": "translate calc(170ms * var(--meniscus-motion)) var(--meniscus-ease)"
+        },
+        "[data-slot=\"dropdown-menu-sub-trigger\"][aria-expanded=\"true\"] > svg:last-child": {
+          "translate": ".13em 0"
+        },
+        "[data-slot=\"dropdown-menu-sub-trigger\"][aria-expanded=\"true\"]:dir(rtl) > svg:last-child": {
+          "translate": "-.13em 0"
         },
         ":is([data-slot=\"dropdown-menu-item\"], [data-slot=\"dropdown-menu-radio-item\"], [data-slot=\"dropdown-menu-checkbox-item\"], [data-slot=\"dropdown-menu-sub-trigger\"],\r\n[data-slot=\"context-menu-item\"], [data-slot=\"context-menu-radio-item\"], [data-slot=\"context-menu-checkbox-item\"], [data-slot=\"context-menu-sub-trigger\"],\r\n[data-slot=\"menubar-item\"], [data-slot=\"menubar-radio-item\"], [data-slot=\"menubar-checkbox-item\"], [data-slot=\"menubar-sub-trigger\"],\r\n[data-slot=\"command-item\"], [data-slot=\"select-item\"], [data-slot=\"combobox-item\"])": {
           "min-block-size": "var(--meniscus-target)",
@@ -1461,14 +1517,35 @@
           "font-size": ".875rem",
           "line-height": "1.5"
         },
-        ":is([data-slot=\"context-menu-content\"], [data-slot=\"context-menu-sub-content\"], [data-slot=\"dropdown-menu-sub-content\"], [data-slot=\"menubar-content\"], [data-slot=\"menubar-sub-content\"], [data-slot=\"select-content\"], [data-slot=\"popover-content\"], [data-slot=\"hover-card-content\"])[data-state=\"open\"]": {
-          "animation": "meniscus-popover-in calc(var(--meniscus-popover-duration, 170ms) * var(--meniscus-motion)) var(--meniscus-ease) both"
+        ":is([data-slot=\"context-menu-content\"], [data-slot=\"menubar-content\"], [data-slot=\"popover-content\"], [data-slot=\"hover-card-content\"], [data-slot=\"tooltip-content\"])": {
+          "--meniscus-entry-x": "0px",
+          "--meniscus-entry-y": "-4px"
         },
-        ":is([data-slot=\"context-menu-content\"], [data-slot=\"context-menu-sub-content\"], [data-slot=\"dropdown-menu-sub-content\"], [data-slot=\"menubar-content\"], [data-slot=\"menubar-sub-content\"], [data-slot=\"select-content\"], [data-slot=\"popover-content\"], [data-slot=\"hover-card-content\"])[data-state=\"closed\"]": {
+        "[data-side=\"top\"]": {
+          "--meniscus-entry-y": "4px"
+        },
+        "[data-side=\"right\"]": {
+          "--meniscus-entry-x": "-4px",
+          "--meniscus-entry-y": "0px"
+        },
+        "[data-side=\"left\"]": {
+          "--meniscus-entry-x": "4px",
+          "--meniscus-entry-y": "0px"
+        },
+        ":is([data-slot=\"context-menu-content\"], [data-slot=\"menubar-content\"], [data-slot=\"popover-content\"], [data-slot=\"hover-card-content\"])[data-state=\"open\"]": {
+          "animation": "meniscus-popover-in calc(var(--meniscus-popover-duration, 190ms) * var(--meniscus-motion)) var(--meniscus-ease) both"
+        },
+        ":is([data-slot=\"context-menu-content\"], [data-slot=\"menubar-content\"], [data-slot=\"popover-content\"], [data-slot=\"hover-card-content\"])[data-state=\"closed\"]": {
           "animation": "meniscus-popover-out calc(135ms * var(--meniscus-motion)) var(--meniscus-ease) both"
         },
         "[data-slot=\"hover-card-content\"]": {
           "--meniscus-popover-duration": "155ms"
+        },
+        "[data-slot=\"tooltip-content\"]:is([data-state=\"delayed-open\"], [data-state=\"instant-open\"])": {
+          "animation": "meniscus-popover-in calc(150ms * var(--meniscus-motion)) var(--meniscus-ease) both"
+        },
+        "[data-slot=\"tooltip-content\"][data-state=\"closed\"]": {
+          "animation": "meniscus-popover-out calc(110ms * var(--meniscus-motion)) var(--meniscus-ease) both"
         },
         "[data-slot=\"select-content\"][data-state=\"open\"]": {
           "animation": "meniscus-select-in calc(220ms * var(--meniscus-motion)) var(--meniscus-ease) both"
@@ -1499,21 +1576,25 @@
         "@keyframes meniscus-popover-in": {
           "from": {
             "opacity": "0",
-            "scale": ".95"
+            "scale": ".94",
+            "translate": "var(--meniscus-entry-x) var(--meniscus-entry-y)"
           },
           "to": {
             "opacity": "1",
-            "scale": "1"
+            "scale": "1",
+            "translate": "0 0"
           }
         },
         "@keyframes meniscus-popover-out": {
           "from": {
             "opacity": "1",
-            "scale": "1"
+            "scale": "1",
+            "translate": "0 0"
           },
           "to": {
             "opacity": "0",
-            "scale": ".96"
+            "scale": ".97",
+            "translate": "var(--meniscus-entry-x) var(--meniscus-entry-y)"
           }
         },
         ":is([data-slot=\"dialog-content\"], [data-slot=\"alert-dialog-content\"])": {

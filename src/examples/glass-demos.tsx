@@ -1,5 +1,5 @@
 import { Columns2, Ellipsis, LayoutGrid, List, RotateCcw, SlidersHorizontal, Sun } from "lucide-react"
-import { useState } from "react"
+import { useId, useState } from "react"
 import { Switch } from "@/components/ui/switch"
 import { Button } from "@/components/ui/button"
 import { Slider } from "@/components/ui/slider"
@@ -11,31 +11,35 @@ import {
   DropdownMenuSubContent,
 } from "@/components/ui/dropdown-menu"
 
-export function SwitchDemo() {
-  const [on,setOn] = useState(true)
+export function SwitchDemo({ checked, onCheckedChange }: { checked?: boolean; onCheckedChange?: (value: boolean) => void } = {}) {
+  const [local,setLocal] = useState(true)
+  const on = checked ?? local
+  const id = useId()
   const glass = useGlassSurface<HTMLDivElement>(undefined,.8)
   return <div className="specimen-switch" data-meniscus-optical ref={glass}>
     <div className="specimen-symbol"><SlidersHorizontal size={20}/></div>
-    <label htmlFor="optics-switch"><b>Ambient mode</b><span>{on ? "On" : "Off"}</span></label>
-    <Switch id="optics-switch" checked={on} onCheckedChange={setOn} />
+    <label htmlFor={id}><b>Ambient mode</b><span>{on ? "On" : "Off"}</span></label>
+    <Switch id={id} checked={on} onCheckedChange={onCheckedChange ?? setLocal} />
   </div>
 }
 
-export function ExposureDemo() {
-  const [exposure,setExposure] = useState([68])
+export function ExposureDemo({ value, moving = false, onValueChange }: { value?: number; moving?: boolean; onValueChange?: (value: number) => void } = {}) {
+  const [local,setLocal] = useState(68)
+  const exposure = value ?? local
+  const select = onValueChange ?? setLocal
   const glass = useGlassSurface<HTMLDivElement>(undefined,.8)
   return <div className="specimen-exposure" data-meniscus-optical ref={glass}>
-    <Sun size={18} aria-hidden style={{ opacity: .4+exposure[0]*.006 }}/>
+    <Sun size={18} aria-hidden style={{ opacity: .4+exposure*.006 }}/>
     <div className="specimen-level">
-      <div><span>Exposure</span><output>{exposure[0]}%</output></div>
-      <Slider aria-label="Exposure" value={exposure} onValueChange={setExposure}/>
+      <div><span>Exposure</span><span className="specimen-reading">{exposure}%</span></div>
+      <Slider aria-label="Exposure" value={[exposure]} onValueChange={([next])=>select(next)} data-demo-active={moving || undefined}/>
     </div>
-    <Button size="icon-sm" aria-label="Reset exposure" onClick={()=>setExposure([68])}><RotateCcw size={16}/></Button>
+    <Button size="icon-sm" aria-label="Reset exposure" onClick={()=>select(68)}><RotateCcw size={16}/></Button>
   </div>
 }
 
-export function TabsDemo({ compact = false }: { compact?: boolean }) {
-  return <Tabs defaultValue="grid" className="specimen-tabs">
+export function TabsDemo({ compact = false, value, onValueChange }: { compact?: boolean; value?: string; onValueChange?: (value: string) => void }) {
+  return <Tabs defaultValue="grid" value={value} onValueChange={onValueChange} className="specimen-tabs">
     <TabsList aria-label="Layout">
       <TabsTrigger value="grid"><LayoutGrid size={14}/> Grid</TabsTrigger>
       <TabsTrigger value="list"><List size={15}/> List</TabsTrigger>
@@ -47,13 +51,26 @@ export function TabsDemo({ compact = false }: { compact?: boolean }) {
   </Tabs>
 }
 
-export function MenuDemo({ align = "center" }: { align?: "center" | "end" }) {
+export function MenuDemo({ align = "center", open, onOpenChange, automatic, onInteract }: {
+  align?: "center" | "end"
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+  automatic?: () => boolean
+  onInteract?: () => void
+}) {
   const [layout, setLayout] = useState("comfortable")
   const [spacing, setSpacing] = useState("standard")
   const glass = useGlassSurface<HTMLButtonElement>(undefined,.7)
-  return <DropdownMenu modal={false}>
+  // The dropdown forwards the Menu autofocus event even though it is absent from its public props.
+  const demoFocus = automatic ? {
+    onOpenAutoFocus: (event: Event) => { if (automatic()) event.preventDefault() },
+    onCloseAutoFocus: (event: Event) => { if (automatic()) event.preventDefault() },
+  } : undefined
+  return <DropdownMenu modal={false} open={open} onOpenChange={onOpenChange}>
     <DropdownMenuTrigger className="specimen-menu" data-meniscus-optical ref={glass} aria-label="Display" title="Display options"><Ellipsis size={20}/></DropdownMenuTrigger>
-    <DropdownMenuContent sideOffset={13} align={align} className="specimen-popover w-56" aria-label="Display settings">
+    <DropdownMenuContent sideOffset={13} align={align} className="specimen-popover w-56" aria-label="Display settings"
+      {...demoFocus}
+      onPointerDownCapture={onInteract} onKeyDownCapture={onInteract}>
       <DropdownMenuLabel>Density</DropdownMenuLabel>
       <DropdownMenuSeparator />
       <DropdownMenuRadioGroup value={layout} onValueChange={setLayout}>
@@ -64,7 +81,7 @@ export function MenuDemo({ align = "center" }: { align?: "center" | "end" }) {
       <DropdownMenuSeparator />
       <DropdownMenuSub>
         <DropdownMenuSubTrigger>Spacing</DropdownMenuSubTrigger>
-        <DropdownMenuSubContent className="specimen-popover min-w-36" sideOffset={6}>
+        <DropdownMenuSubContent className="specimen-popover min-w-36">
           <DropdownMenuRadioGroup value={spacing} onValueChange={setSpacing}>
             <DropdownMenuRadioItem value="standard">Standard</DropdownMenuRadioItem>
             <DropdownMenuRadioItem value="generous">Generous</DropdownMenuRadioItem>

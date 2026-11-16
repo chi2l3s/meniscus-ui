@@ -3,20 +3,42 @@
 import { useCallback } from "react"
 import { createGlassRefraction } from "@/lib/glass-refraction"
 
-function keepInsideViewport(node: HTMLElement) {
+export function keepInsideViewport(node: HTMLElement, stackOnCollision = false) {
   const wrapper = node.closest<HTMLElement>("[data-radix-popper-content-wrapper]")
   const view = node.ownerDocument.defaultView
   if (!wrapper || !view) return
 
   const update = () => {
-    const { left, right } = wrapper.getBoundingClientRect()
+    const panel = wrapper.getBoundingClientRect()
     const viewport = view.visualViewport
     const start = (viewport?.offsetLeft ?? 0) + 8
     const end = viewport
       ? Math.min(viewport.offsetLeft + viewport.width, node.ownerDocument.documentElement.clientWidth) - 8
       : node.ownerDocument.documentElement.clientWidth - 8
-    const x = Math.max(start - left, Math.min(0, end - right))
+    let x = Math.max(start - panel.left, Math.min(0, end - panel.right))
+    let y = 0
+    let maxHeight = ""
+    const triggerId = node.getAttribute("aria-labelledby")
+    const trigger = stackOnCollision && triggerId ? node.ownerDocument.getElementById(triggerId) : null
+    const parent = trigger?.closest('[role="menu"]')?.getBoundingClientRect()
+    if (parent && x) {
+      const top = (viewport?.offsetTop ?? 0) + 8
+      const bottom = top - 16 + (viewport?.height ?? node.ownerDocument.documentElement.clientHeight)
+      const roomBelow = bottom - parent.bottom - 3
+      const roomAbove = parent.top - top - 3
+      const below = panel.height <= roomBelow || roomBelow >= roomAbove
+      const room = below ? roomBelow : roomAbove
+      const left = Math.max(start, Math.min(parent.left, end - panel.width))
+      maxHeight = `${Math.max(52, room)}px`
+      x = left - panel.left
+      y = below
+        ? parent.bottom + 3 - panel.top
+        : parent.top - 3 - Math.min(panel.height, Math.max(52, room)) - panel.top
+      node.dataset.meniscusPlacement = below ? "bottom" : "top"
+    } else delete node.dataset.meniscusPlacement
     node.style.setProperty("--meniscus-submenu-shift", `${Math.round(x)}px`)
+    node.style.setProperty("--meniscus-submenu-shift-y", `${Math.round(y)}px`)
+    node.style.setProperty("--meniscus-submenu-max-height", maxHeight)
   }
 
   const position = new MutationObserver(update)
@@ -25,13 +47,18 @@ function keepInsideViewport(node: HTMLElement) {
   size.observe(wrapper)
   view.addEventListener("resize", update)
   view.visualViewport?.addEventListener("resize", update)
+  view.visualViewport?.addEventListener("scroll", update)
   update()
   return () => {
     position.disconnect()
     size.disconnect()
     view.removeEventListener("resize", update)
     view.visualViewport?.removeEventListener("resize", update)
+    view.visualViewport?.removeEventListener("scroll", update)
     node.style.removeProperty("--meniscus-submenu-shift")
+    node.style.removeProperty("--meniscus-submenu-shift-y")
+    node.style.removeProperty("--meniscus-submenu-max-height")
+    delete node.dataset.meniscusPlacement
   }
 }
 

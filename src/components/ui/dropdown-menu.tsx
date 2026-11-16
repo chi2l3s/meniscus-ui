@@ -1,11 +1,11 @@
 "use client"
 
-import { useGlassSurface } from "@/lib/use-glass-surface"
 import * as React from "react"
 import { cn } from "cn"
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui"
 
 import { IconPlaceholder } from "@/lib/icon"
+import { keepInsideViewport } from "@/lib/use-glass-surface"
 import { useMenuContour } from "@/lib/use-menu-contour"
 
 function DropdownMenu({
@@ -33,10 +33,7 @@ function DropdownMenuTrigger({
   )
 }
 
-function DropdownMenuContent({
-  className, align = "start", sideOffset = 4, children, asChild, ref, forceMount,
-  onEscapeKeyDown, onPointerDownOutside, ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
+function useMenuPanel(ref: React.Ref<HTMLDivElement> | undefined, submenu = false) {
   const node = React.useRef<HTMLDivElement>(null)
   const [element, setElement] = React.useState<HTMLDivElement | null>(null)
   const attach = React.useCallback((current: HTMLDivElement | null) => {
@@ -51,9 +48,16 @@ function DropdownMenuContent({
       }
     } else if (ref) ref.current = current
   }, [ref])
-  useMenuContour(node, element)
+  React.useLayoutEffect(() => {
+    if (element && submenu) return keepInsideViewport(element, true)
+  }, [element, submenu])
+  useMenuContour(node, element, submenu)
+  return { node, attach }
+}
+
+function GlassMenuRim() {
   const rimId = React.useId()
-  const rim = <svg className="meniscus-menu-rim" aria-hidden="true" focusable="false">
+  return <svg className="meniscus-menu-rim" aria-hidden="true" focusable="false">
     <defs>
       <linearGradient id={rimId} x1="0%" y1="0%" x2="92%" y2="100%">
         <stop offset="0" stopColor="currentColor" stopOpacity=".85"/>
@@ -64,6 +68,13 @@ function DropdownMenuContent({
     </defs>
     <path data-meniscus-rim fill="none" stroke={`url(#${rimId})`} strokeWidth="1" strokeLinejoin="round"/>
   </svg>
+}
+
+function DropdownMenuContent({
+  className, align = "start", sideOffset = 4, children, asChild, ref, forceMount,
+  onEscapeKeyDown, onPointerDownOutside, ...props
+}: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
+  const { node, attach } = useMenuPanel(ref)
   const child = React.isValidElement<{children?: React.ReactNode}>(children) ? children : null
   return (
     <DropdownMenuPrimitive.Portal forceMount={forceMount}>
@@ -91,8 +102,8 @@ function DropdownMenuContent({
         {...props}
       >
         {asChild && child
-          ? React.cloneElement(child,undefined,<>{child.props.children}{rim}</>)
-          : <><div className="meniscus-menu-ink p-1.5">{children}</div>{rim}</>}
+          ? React.cloneElement(child,undefined,<>{child.props.children}<GlassMenuRim/></>)
+          : <><div className="meniscus-menu-ink p-1.5">{children}</div><GlassMenuRim/></>}
       </DropdownMenuPrimitive.Content>
     </DropdownMenuPrimitive.Portal>
   )
@@ -257,7 +268,7 @@ function DropdownMenuShortcut({
     <span
       data-slot="dropdown-menu-shortcut"
       className={cn(
-        "ml-auto text-xs tracking-widest text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground",
+        "ml-auto text-xs tracking-widest text-muted-foreground",
         className
       )}
       {...props}
@@ -303,19 +314,27 @@ function DropdownMenuSubTrigger({
 }
 
 function DropdownMenuSubContent({
-  className, ref, forceMount,
+  className, ref, forceMount, children, asChild, sideOffset = 2,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.SubContent>) {
-  const surface = useGlassSurface(ref, 1, true)
+  const { attach } = useMenuPanel(ref, true)
+  const child = React.isValidElement<{children?: React.ReactNode}>(children) ? children : null
   return (
     <DropdownMenuPrimitive.Portal forceMount={forceMount}>
       <DropdownMenuPrimitive.SubContent
-        ref={surface}
+        ref={attach}
         forceMount={forceMount}
         data-slot="dropdown-menu-sub-content"
-        className={cn("z-50 min-w-[96px] origin-(--radix-dropdown-menu-content-transform-origin) overflow-auto rounded-lg p-1 text-popover-foreground", className)}
+        data-meniscus-slotted={asChild && !!child ? "" : undefined}
+        asChild={asChild && !!child}
+        sideOffset={sideOffset}
+        className={cn("meniscus-morph-menu z-50 min-w-[96px] rounded-[25px] text-popover-foreground outline-none", className)}
         {...props}
-      />
+      >
+        {asChild && child
+          ? React.cloneElement(child,undefined,<>{child.props.children}<GlassMenuRim/></>)
+          : <><div className="meniscus-menu-ink">{children}</div><GlassMenuRim/></>}
+      </DropdownMenuPrimitive.SubContent>
     </DropdownMenuPrimitive.Portal>
   )
 }

@@ -3,15 +3,17 @@ import { clamp, follow, motionFactor, smoothstep, spring, useGlassFrames } from 
 import { menuContour } from "@/lib/menu-contour"
 import { createGlassRefraction } from "@/lib/glass-refraction"
 
-export function useMenuContour(node: React.RefObject<HTMLDivElement | null>, element: HTMLDivElement | null) {
-  const [progress] = useState(() => spring(0,188,18))
+export function useMenuContour(node: React.RefObject<HTMLDivElement | null>, element: HTMLDivElement | null, submenu = false) {
+  const [progress] = useState(() => submenu ? spring(0, 360, 31) : spring(0, 252, 22))
   const anchor = useRef<HTMLElement | null>(null)
   const bounds = useRef<DOMRect | null>(null)
   const refraction = useRef<ReturnType<typeof createGlassRefraction>>(undefined)
 
   function restoreTrigger() {
-    anchor.current?.style.removeProperty("--meniscus-trigger-opacity")
-    anchor.current?.removeAttribute("data-meniscus-anchor")
+    if (!submenu) {
+      anchor.current?.style.removeProperty("--meniscus-trigger-opacity")
+      anchor.current?.removeAttribute("data-meniscus-anchor")
+    }
   }
 
   function paint() {
@@ -21,19 +23,28 @@ export function useMenuContour(node: React.RefObject<HTMLDivElement | null>, ele
     const id = element.getAttribute("aria-labelledby")
     const trigger = id ? document.getElementById(id) : null
     if (trigger) {
-      anchor.current = trigger
+      if (!submenu) anchor.current = trigger
       bounds.current = trigger.getBoundingClientRect()
     }
-    const source = bounds.current
-    if (!source || !panel.width || !panel.height) return
+    const triggerBounds = bounds.current
+    if (!triggerBounds || !panel.width || !panel.height) return
 
-    const side = element.dataset.side ?? "bottom"
+    const side = element.dataset.meniscusPlacement ?? element.dataset.side ?? "bottom"
+    // A submenu stretches out from the edge of its row. The row stays
+    // visible in the parent and the new panel settles with its own rim.
+    let source = triggerBounds
+    if (submenu) {
+      source = side === "top" || side === "bottom"
+        ? new DOMRect(panel.left + panel.width / 2 - 12, side === "top" ? triggerBounds.top - 2 : triggerBounds.bottom - 12, 24, 14)
+        : new DOMRect(side === "left" ? triggerBounds.left - 2 : triggerBounds.right - 12,
+          triggerBounds.top + triggerBounds.height * .16, 14, triggerBounds.height * .68)
+    }
     const path = menuContour(panel,source,p,side)
     const rim = element.querySelector<SVGPathElement>("[data-meniscus-rim]")
     rim?.setAttribute("d",path)
     element.style.setProperty("--meniscus-contour", `path("${path}")`)
     element.style.setProperty("--meniscus-menu-visibility", String(smoothstep(0,.15,p)))
-    element.style.setProperty("--meniscus-ink", String(smoothstep(.27,.89,p)))
+    element.style.setProperty("--meniscus-ink", String(smoothstep(submenu ? .16 : .24, .84, p)))
     const bleed = Math.ceil(Math.max(0,panel.top-source.top,panel.left-source.left,
       source.right-panel.right,source.bottom-panel.bottom) + 24)
     element.style.setProperty("--meniscus-bleed", `-${bleed}px`)
@@ -44,7 +55,7 @@ export function useMenuContour(node: React.RefObject<HTMLDivElement | null>, ele
       height: panel.height+bleed*2,
       path: material,
     })
-    if (p > .008 && trigger) {
+    if (!submenu && p > .008 && trigger) {
       trigger.setAttribute("data-meniscus-anchor","")
       trigger.style.setProperty("--meniscus-trigger-opacity",String(1-smoothstep(0,.25,p)))
     } else restoreTrigger()
@@ -59,14 +70,14 @@ export function useMenuContour(node: React.RefObject<HTMLDivElement | null>, ele
       const immediate = element.hasAttribute("data-meniscus-immediate")
       if (open && immediate) element.removeAttribute("data-meniscus-immediate")
       progress.target = +open
-      if (!motionFactor(element) || immediate || (open && element.matches(":has(:focus-visible)"))) {
+      if (!motionFactor(element) || immediate || (!submenu && open && element.matches(":has(:focus-visible)"))) {
         follow(progress,+open)
       }
       paint()
       invalidate()
     }
     const observer = new MutationObserver(sync)
-    observer.observe(element,{attributes:true,attributeFilter:["data-state","data-side"]})
+    observer.observe(element,{attributes:true,attributeFilter:["data-state","data-side","data-meniscus-placement"]})
     const resize = new ResizeObserver(paint)
     resize.observe(element)
     const userPreference = matchMedia("(prefers-reduced-motion: reduce)")
@@ -80,5 +91,5 @@ export function useMenuContour(node: React.RefObject<HTMLDivElement | null>, ele
       restoreTrigger()
       if (element.dataset.state === "closed") follow(progress,0)
     }
-  },[element,progress])
+  },[element,progress,submenu])
 }
