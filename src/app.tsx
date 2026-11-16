@@ -8,6 +8,7 @@ import { ExposureDemo, MenuDemo, SwitchDemo, TabsDemo } from "@/examples/glass-d
 import { Appearance, useAppearance } from "./appearance"
 
 const repository = "https://github.com/chi2l3s/meniscus-ui"
+const ShapeGrid = React.lazy(() => import("@/examples/react-bits/ShapeGrid"))
 const componentHref = (name: string) => "#components/" + name
 const loaders = import.meta.glob<{ default: React.ComponentType }>("./examples/upstream/*-example.tsx")
 const source = import.meta.glob<string>("./examples/upstream/*-example.tsx", { query: "?raw", import: "default" })
@@ -196,9 +197,34 @@ function Installation() {
   </div>
 }
 
+function PreviewBackdrop() {
+  const [paused, setPaused] = React.useState(true)
+  React.useEffect(() => {
+    const root = document.documentElement
+    const media = matchMedia("(prefers-reduced-motion: reduce)")
+    function update() {
+      const preference = root.dataset.meniscusMotion
+      setPaused(preference === "reduce" || media.matches || Number(root.style.getPropertyValue("--meniscus-motion")) === 0)
+    }
+    const observer = new MutationObserver(update)
+    observer.observe(root, { attributes: true, attributeFilter: ["style", "data-meniscus-motion"] })
+    media.addEventListener("change", update)
+    update()
+    return () => { observer.disconnect(); media.removeEventListener("change", update) }
+  }, [])
+  return <div className="preview-motion-layer" aria-hidden="true" data-paused={paused}>
+    <React.Suspense fallback={null}>
+      <ShapeGrid shape="diamond" cellSize={32} lineWidth={1} direction="diagonal" speed={.24}
+        lineColor="#619adb80" hoverColor="#9cc9ff" fade={.4} radius={0} glow={0} fillOpacity={0}
+        clickCascade={false} intro={false} paused={paused} />
+    </React.Suspense>
+  </div>
+}
+
 function ComponentPage({ name }: { name: string }) {
   const item = catalog.find(item=>item.name===name)
   const [view,setView] = React.useState<"preview"|"code">("preview")
+  const [backdrop,setBackdrop] = React.useState(() => name === "dropdown-menu" || name === "slider" || name === "switch")
   if (!item) return <Directory/>
   const example = exampleNames.get(name)
   const Demo = example?.Component
@@ -217,8 +243,11 @@ function ComponentPage({ name }: { name: string }) {
       <a className="upstream-link" href={"https://ui.shadcn.com/docs/components/"+name}>Upstream documentation <ArrowUpRight size={13}/></a>
     </div>
     <div className="preview-controls"><button aria-pressed={view==="preview"} onClick={()=>setView("preview")}>Preview</button>
-      <button aria-pressed={view==="code"} onClick={()=>setView("code")}>Code</button></div>
+      <button aria-pressed={view==="code"} onClick={()=>setView("code")}>Code</button>
+      {view==="preview" && <button className="backdrop-toggle" aria-pressed={backdrop} onClick={()=>setBackdrop(value => !value)}>Animated backdrop</button>}
+    </div>
     {view==="preview" ? <div className={"component-stage" + (demoOverrides[name] ? " optical-demo" : refractivePreviews.has(name) ? " refractive-stage" : "")}>
+      {backdrop && <PreviewBackdrop />}
       <PreviewBoundary>
         <React.Suspense fallback={<p role="status">Loading example…</p>}>{Demo && <Demo/>}</React.Suspense>
       </PreviewBoundary>

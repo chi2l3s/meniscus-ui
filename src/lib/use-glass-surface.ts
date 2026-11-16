@@ -3,7 +3,39 @@
 import { useCallback } from "react"
 import { createGlassRefraction } from "@/lib/glass-refraction"
 
-export function useGlassSurface<T extends HTMLElement>(ref?: React.Ref<T>, bend = 1) {
+function keepInsideViewport(node: HTMLElement) {
+  const wrapper = node.closest<HTMLElement>("[data-radix-popper-content-wrapper]")
+  const view = node.ownerDocument.defaultView
+  if (!wrapper || !view) return
+
+  const update = () => {
+    const { left, right } = wrapper.getBoundingClientRect()
+    const viewport = view.visualViewport
+    const start = (viewport?.offsetLeft ?? 0) + 8
+    const end = viewport
+      ? Math.min(viewport.offsetLeft + viewport.width, node.ownerDocument.documentElement.clientWidth) - 8
+      : node.ownerDocument.documentElement.clientWidth - 8
+    const x = Math.max(start - left, Math.min(0, end - right))
+    node.style.setProperty("--meniscus-submenu-shift", `${Math.round(x)}px`)
+  }
+
+  const position = new MutationObserver(update)
+  position.observe(wrapper, { attributes: true, attributeFilter: ["style"] })
+  const size = new ResizeObserver(update)
+  size.observe(wrapper)
+  view.addEventListener("resize", update)
+  view.visualViewport?.addEventListener("resize", update)
+  update()
+  return () => {
+    position.disconnect()
+    size.disconnect()
+    view.removeEventListener("resize", update)
+    view.visualViewport?.removeEventListener("resize", update)
+    node.style.removeProperty("--meniscus-submenu-shift")
+  }
+}
+
+export function useGlassSurface<T extends HTMLElement>(ref?: React.Ref<T>, bend = 1, constrainX = false) {
   return useCallback((node: T | null) => {
     const teardown = typeof ref === "function" ? ref(node) : undefined
     if (ref && typeof ref !== "function") ref.current = node
@@ -13,8 +45,9 @@ export function useGlassSurface<T extends HTMLElement>(ref?: React.Ref<T>, bend 
       else if (ref) ref.current = null
     }
     if (!node) return
+    const releasePosition = constrainX ? keepInsideViewport(node) : undefined
     const lens = createGlassRefraction(node,bend)
-    if (!lens) return exposeNull
+    if (!lens) return () => { releasePosition?.(); exposeNull() }
     const update = () => {
       const width = node.offsetWidth
       const height = node.offsetHeight
@@ -32,7 +65,8 @@ export function useGlassSurface<T extends HTMLElement>(ref?: React.Ref<T>, bend 
     return () => {
       size.disconnect()
       lens.disconnect()
+      releasePosition?.()
       exposeNull()
     }
-  },[ref,bend])
+  },[ref,bend,constrainX])
 }

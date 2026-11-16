@@ -24,10 +24,12 @@ export function createSwitchOptics(canvas: HTMLCanvasElement) {
   sampler.width = sampler.height = 1
   const sample = sampler.getContext("2d", { willReadFrequently: true })
   if (!context || !sample) return null
-  const ratio = Math.min(devicePixelRatio || 1, 2)
+  const ratio = clamp(canvas.ownerDocument.defaultView?.devicePixelRatio ?? 1, 2.5, 3)
   canvas.width = Math.round(width * ratio)
   canvas.height = Math.round(height * ratio)
   const image = context.createImageData(canvas.width, canvas.height)
+  const pixelX = width / image.width
+  const pixelY = height / image.height
   const palette = new Map<string, RGB>()
   function rgb(css: string): RGB {
     const color = palette.get(css)
@@ -60,12 +62,17 @@ export function createSwitchOptics(canvas: HTMLCanvasElement) {
     const sweepY = halfH*2
     for (let row = 0; row < image.height; row++) {
       for (let column = 0; column < image.width; column++) {
-        const x = (column+.5)/ratio
-        const y = (row+.5)/ratio
+        const x = (column+.5)*pixelX
+        const y = (row+.5)*pixelY
         const dx = x-center
         const dy = y-height/2
         const distance = capsule(dx,dy,halfW,halfH)
         const lens = coverage(distance)
+        const i = (row*image.width+column)*4
+        if (lens === 0 && (Math.abs(y-height/2) > 16 || Math.abs(x-width/2) > 26)) {
+          image.data[i+3] = 0
+          continue
+        }
         let color = track(x,y)
         // SwitchRefraction samples the pigment track, including two offset rim samples.
         if (refraction > .03 && lens > 0) {
@@ -94,7 +101,6 @@ export function createSwitchOptics(canvas: HTMLCanvasElement) {
           const alpha = rim[3]*refraction*coverage(Math.abs(distance)-.425)
           color = over([rim[0]*alpha,rim[1]*alpha,rim[2]*alpha,alpha],color)
         }
-        const i = (row*image.width+column)*4
         const alpha = color[3]
         image.data[i] = alpha ? color[0]/alpha*255 : 0
         image.data[i+1] = alpha ? color[1]/alpha*255 : 0

@@ -9,6 +9,7 @@
   --meniscus-ink-color: var(--popover-foreground, #16161a);
   --meniscus-fill: 0%;
   --meniscus-pane: color-mix(in srgb, var(--meniscus-surface) var(--meniscus-fill), transparent);
+  --meniscus-text-glass: contrast(.66) brightness(1.16);
   --meniscus-edge: #ffffff91;
   --meniscus-seam: #10182230;
   --meniscus-card: var(--card, var(--meniscus-surface));
@@ -36,6 +37,7 @@
   --meniscus-keyboard-ink: #f0f8ff;
   --meniscus-keyboard-divider: #7cbbfa;
   --meniscus-keyboard-strong: #0a5797;
+  --meniscus-text-glass: brightness(.67);
 }
 .meniscus-switch {
   position: relative;
@@ -159,12 +161,13 @@
   --meniscus-material-blur: initial;
   background: var(--meniscus-pane);
   box-shadow: inset 0 1px 0 var(--meniscus-edge), inset 0 -1px 0 #14202d21, inset 0 0 0 1px var(--meniscus-seam), 0 8px 30px #13213129;
-  backdrop-filter: var(--meniscus-refraction, blur(0px)) blur(calc(var(--meniscus-material-blur, 9px) * var(--meniscus-glass) * var(--meniscus-blur-multiplier, 1)));
+  backdrop-filter: var(--meniscus-refraction, blur(0px)) blur(calc(var(--meniscus-material-blur, 9px) * var(--meniscus-glass) * var(--meniscus-blur-multiplier, 2.4))) var(--meniscus-text-glass);
   --tw-animation-duration: calc(170ms * var(--meniscus-motion));
 }
+[data-meniscus-optical] { --meniscus-blur-multiplier: 1; --meniscus-text-glass: brightness(1); }
 [data-slot="tooltip-content"] { background: var(--foreground, #191724); color: var(--background, #fff) }
 [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="sheet-content"], [data-slot="drawer-content"] {
-  --meniscus-blur-multiplier: 2.4;
+  --meniscus-blur-multiplier: 3.6;
 }
 
 .meniscus-morph-menu {
@@ -180,7 +183,7 @@
   inset: var(--meniscus-bleed, 0px);
   clip-path: var(--meniscus-material-contour, inset(0 round 25px));
   background: var(--meniscus-pane);
-  backdrop-filter: var(--meniscus-refraction, blur(0px)) blur(calc(var(--meniscus-material-blur, 9px) * var(--meniscus-glass)));
+  backdrop-filter: var(--meniscus-refraction, blur(0px)) blur(calc(var(--meniscus-material-blur, 7px) * var(--meniscus-glass) * 2.4)) var(--meniscus-text-glass);
   opacity: var(--meniscus-menu-visibility, 1);
   pointer-events: none;
 }

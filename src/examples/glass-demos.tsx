@@ -7,7 +7,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useGlassSurface } from "@/lib/use-glass-surface"
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup,
-  DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger,
+  DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger, DropdownMenuSub, DropdownMenuSubTrigger,
+  DropdownMenuSubContent,
 } from "@/components/ui/dropdown-menu"
 
 export function SwitchDemo() {
@@ -48,6 +49,7 @@ export function TabsDemo({ compact = false }: { compact?: boolean }) {
 
 export function MenuDemo({ align = "center" }: { align?: "center" | "end" }) {
   const [layout, setLayout] = useState("comfortable")
+  const [spacing, setSpacing] = useState("standard")
   const glass = useGlassSurface<HTMLButtonElement>(undefined,.7)
   return <DropdownMenu modal={false}>
     <DropdownMenuTrigger className="specimen-menu" data-meniscus-optical ref={glass} aria-label="Display" title="Display options"><Ellipsis size={20}/></DropdownMenuTrigger>
@@ -59,6 +61,16 @@ export function MenuDemo({ align = "center" }: { align?: "center" | "end" }) {
         <DropdownMenuRadioItem value="comfortable">Comfortable</DropdownMenuRadioItem>
         <DropdownMenuRadioItem value="spacious">Spacious</DropdownMenuRadioItem>
       </DropdownMenuRadioGroup>
+      <DropdownMenuSeparator />
+      <DropdownMenuSub>
+        <DropdownMenuSubTrigger>Spacing</DropdownMenuSubTrigger>
+        <DropdownMenuSubContent className="specimen-popover min-w-36" sideOffset={6}>
+          <DropdownMenuRadioGroup value={spacing} onValueChange={setSpacing}>
+            <DropdownMenuRadioItem value="standard">Standard</DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="generous">Generous</DropdownMenuRadioItem>
+          </DropdownMenuRadioGroup>
+        </DropdownMenuSubContent>
+      </DropdownMenuSub>
     </DropdownMenuContent>
   </DropdownMenu>
 }
