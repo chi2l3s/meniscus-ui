@@ -87,7 +87,7 @@ function Switch({
       }}
       data-slot="switch"
       data-size={size}
-      className={cn("meniscus-switch peer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring aria-invalid:outline-destructive disabled:opacity-50", className)}
+      className={cn("meniscus-switch peer disabled:opacity-50", className)}
       onPointerDown={event => {
         onPointerDown?.(event)
         if (event.defaultPrevented || event.currentTarget.disabled || event.button !== 0 || !event.isPrimary) return

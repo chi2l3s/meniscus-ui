@@ -39,8 +39,8 @@ function TabsList({
   const lensSurface = useGlassSurface(lens,.88)
   const geometry = React.useRef<{ vertical: boolean; width: number; height: number } | null>(null)
   const active = React.useContext(TabsContext)
-  const [springs] = React.useState(() => [spring(0,440,32),spring(0,410,33)])
-  const [position,lift] = springs
+  const [springs] = React.useState(() => [spring(0,440,32),spring(0,410,33),spring(0,440,32)])
+  const [position,lift,cross] = springs
   const drag = React.useRef<{ id: number; start: number; offset: number; last: number; time: number; velocity: number; moved: boolean } | null>(null)
   React.useImperativeHandle(ref, () => node.current!, [])
 
@@ -50,8 +50,8 @@ function TabsList({
     if (!thumb || !rect) return
     const held = clamp(lift.value)
     const grow = held*9
-    const x = rect.vertical ? 4 : position.value
-    const y = rect.vertical ? position.value : 4
+    const x = rect.vertical ? cross.value : position.value
+    const y = rect.vertical ? position.value : cross.value
     thumb.style.width = `${rect.width+grow*2}px`
     thumb.style.height = `${rect.height+grow*2}px`
     thumb.style.transform = `translate(${x-grow}px,${y-grow}px)`
@@ -70,9 +70,14 @@ function TabsList({
     }
     const vertical = list.dataset.orientation === "vertical"
     const next = vertical ? selected.offsetTop : selected.offsetLeft
-    if (!geometry.current) follow(position,next)
+    const nextCross = vertical ? selected.offsetLeft : selected.offsetTop
+    if (!geometry.current) {
+      follow(position,next)
+      follow(cross,nextCross)
+    }
     geometry.current = { vertical, width: selected.offsetWidth, height: selected.offsetHeight }
     position.target = next
+    cross.target = nextCross
     paint()
     invalidate()
   }
@@ -105,10 +110,15 @@ function TabsList({
       const midpoint = position.value + (rect.vertical ? rect.height : rect.width)/2
       const velocity = e.timeStamp-action.time < 90 ? clamp(action.velocity,-800,800) : 0
       const projected = midpoint + velocity*.12
-      const tabs = Array.from(node.current!.querySelectorAll<HTMLElement>('[role="tab"]:not([disabled])'))
-      const distance = (tab: HTMLElement) => Math.abs(projected - (
-        rect.vertical ? tab.offsetTop + tab.offsetHeight/2 : tab.offsetLeft + tab.offsetWidth/2
-      ))
+      const list = node.current!
+      const listBounds = list.getBoundingClientRect()
+      const pointerCross = rect.vertical ? e.clientX-listBounds.left : e.clientY-listBounds.top
+      const tabs = Array.from(list.querySelectorAll<HTMLElement>('[role="tab"]:not([disabled])'))
+      const distance = (tab: HTMLElement) => {
+        const centerX = tab.offsetLeft + tab.offsetWidth/2
+        const centerY = tab.offsetTop + tab.offsetHeight/2
+        return rect.vertical ? Math.hypot(pointerCross-centerX,projected-centerY) : Math.hypot(projected-centerX,pointerCross-centerY)
+      }
       const selected = tabs.sort((a,b)=>distance(a)-distance(b))[0]
       if (selected?.dataset.value) {
         position.velocity = velocity
@@ -169,11 +179,11 @@ function TabsList({
 
 function TabsTrigger({ className, value, ...props }: React.ComponentProps<typeof Primitive.Trigger>) {
   return <Primitive.Trigger data-slot="tabs-trigger" data-value={value} value={value}
-    className={cn("meniscus-tabs-trigger focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50",className)} {...props} />
+    className={cn("meniscus-tabs-trigger disabled:opacity-50",className)} {...props} />
 }
 
 function TabsContent({ className, ...props }: React.ComponentProps<typeof Primitive.Content>) {
-  return <Primitive.Content data-slot="tabs-content" className={cn("flex-1 text-sm outline-none focus-visible:outline-2 focus-visible:outline-ring",className)} {...props} />
+  return <Primitive.Content data-slot="tabs-content" className={cn("flex-1 text-sm outline-none",className)} {...props} />
 }
 
 export { Tabs, TabsList, TabsTrigger, TabsContent, tabsListVariants }

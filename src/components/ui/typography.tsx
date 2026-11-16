@@ -2,10 +2,10 @@ import type { ComponentProps } from "react"
 import { cn } from "cn"
 
 export function TypographyH1({ className, ...props }: ComponentProps<"h1">) {
-  return <h1 className={cn("scroll-m-20 text-4xl font-extrabold tracking-tight",className)} {...props}/>
+  return <h1 className={cn("scroll-m-20 text-[2.25rem] leading-[1.1] font-bold tracking-[-.04em]",className)} {...props}/>
 }
 export function TypographyH2({ className, ...props }: ComponentProps<"h2">) {
-  return <h2 className={cn("scroll-m-20 border-b pb-2 text-3xl font-semibold tracking-tight",className)} {...props}/>
+  return <h2 className={cn("scroll-m-20 text-[1.875rem] leading-[1.17] font-bold tracking-[-.035em]",className)} {...props}/>
 }
 export function TypographyH3({ className, ...props }: ComponentProps<"h3">) {
   return <h3 className={cn("scroll-m-20 text-2xl font-semibold tracking-tight",className)} {...props}/>
@@ -14,7 +14,7 @@ export function TypographyH4({ className, ...props }: ComponentProps<"h4">) {
   return <h4 className={cn("scroll-m-20 text-xl font-semibold tracking-tight",className)} {...props}/>
 }
 export function TypographyP({ className, ...props }: ComponentProps<"p">) {
-  return <p className={cn("leading-7 [&:not(:first-child)]:mt-3",className)} {...props}/>
+  return <p className={cn("text-[1.0625rem] leading-[1.55] [&:not(:first-child)]:mt-3",className)} {...props}/>
 }
 export function TypographyBlockquote({ className, ...props }: ComponentProps<"blockquote">) {
   return <blockquote className={cn("mt-4 border-l-2 pl-5 italic",className)} {...props}/>

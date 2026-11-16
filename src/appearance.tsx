@@ -1,5 +1,6 @@
 import * as React from "react"
-import { X } from "lucide-react"
+import { Check, X } from "lucide-react"
+import { Slider } from "@/components/ui/slider"
 
 const accents = {
   Blue: { light: "#0088ff", dark: "#0091ff", ink: "#005bb0", onLight: "#071321", onDark: "#071321" },
@@ -86,16 +87,16 @@ export function Appearance({ settings,setSettings,close }: ReturnType<typeof use
     </div></fieldset>
     <fieldset><legend>Accent</legend><div className="accent-options">{Object.entries(accents).map(([name,color])=>
       <button key={name} style={{"--swatch":color.light} as React.CSSProperties} title={name} aria-label={name} aria-pressed={settings.accent===name}
-        onClick={()=>update("accent",name as Settings["accent"])}/>)}</div></fieldset>
-    <label className="range-setting">Glass intensity <output>{settings.glass}%</output>
-      <input type="range" min="0" max="150" step="5" value={settings.glass} onChange={e=>update("glass",+e.target.value)}/></label>
-    <label className="range-setting">Motion intensity <output>{settings.motion}%</output>
-      <input type="range" min="0" max="150" step="5" value={settings.motion} onChange={e=>update("motion",+e.target.value)}/></label>
-    <label className="reduce-setting">Reduce motion
-      <select value={settings.reduction} onChange={e=>update("reduction",e.target.value as Settings["reduction"])}>
-        <option value="system">System</option><option value="reduce">On</option><option value="full">Off</option>
-      </select>
-    </label>
+        onClick={()=>update("accent",name as Settings["accent"])}><span>{settings.accent===name && <Check size={16}/>}</span></button>)}</div></fieldset>
+    <div className="range-setting"><span id="glass-intensity-label">Glass intensity</span><output>{settings.glass}%</output>
+      <Slider aria-labelledby="glass-intensity-label" min={0} max={150} step={5} value={[settings.glass]} onValueChange={([value])=>update("glass",value)}/></div>
+    <div className="range-setting"><span id="motion-intensity-label">Motion intensity</span><output>{settings.motion}%</output>
+      <Slider aria-labelledby="motion-intensity-label" min={0} max={150} step={5} value={[settings.motion]} onValueChange={([value])=>update("motion",value)}/></div>
+    <fieldset><legend>Motion preference</legend><div className="setting-segment">
+      {([["system","System"],["reduce","Reduce"],["full","Full"]] as const).map(([value,label])=>
+        <button key={value} aria-pressed={settings.reduction===value} onClick={()=>update("reduction",value)}>{label}</button>
+      )}
+    </div></fieldset>
     <button className="reset-settings" onClick={()=>setSettings(defaults)}>Reset to defaults</button>
   </section>
 }

@@ -4,7 +4,7 @@ import {
   Github, Menu, Search, SlidersHorizontal, X,
 } from "lucide-react"
 import catalog from "./catalog.json"
-import { MenuDemo, SwitchDemo, TabsDemo } from "@/examples/glass-demos"
+import { ExposureDemo, MenuDemo, SwitchDemo, TabsDemo } from "@/examples/glass-demos"
 import { Appearance, useAppearance } from "./appearance"
 
 const repository = "https://github.com/chi2l3s/meniscus-ui"
@@ -138,10 +138,10 @@ function HeroStage() {
     <div className="optical-field" aria-hidden><i/><i/><i/><i/></div>
     <div className="stage-caption"><span className="live-dot"/> LIVE PREVIEW <div className="stage-action"><MenuDemo align="end"/></div></div>
     <div className="stage-contents">
-      <SwitchDemo/>
+      <div className="stage-controls"><SwitchDemo/><ExposureDemo/></div>
       <div className="stage-row"><TabsDemo compact/></div>
     </div>
-    <div className="stage-footer">Press and hold the switch or drag the selected tab.<ArrowDownRight size={16}/></div>
+    <div className="stage-footer">Hold the switch, drag a tab, or adjust exposure.<ArrowDownRight size={16}/></div>
   </div>
 }
 

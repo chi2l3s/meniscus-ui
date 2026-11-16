@@ -11,12 +11,31 @@
   --meniscus-pane: color-mix(in srgb, var(--meniscus-surface) var(--meniscus-fill), transparent);
   --meniscus-edge: #ffffff91;
   --meniscus-seam: #10182230;
+  --meniscus-card: var(--card, var(--meniscus-surface));
+  --meniscus-control: var(--muted, #e8ebef);
+  --meniscus-control-hover: color-mix(in srgb, var(--meniscus-control) 88%, var(--meniscus-ink-color));
+  --meniscus-keyboard: color-mix(in srgb, var(--meniscus-pigment) 17%, var(--meniscus-surface));
+  --meniscus-keyboard-ink: #08447a;
+  --meniscus-keyboard-divider: #3589d4;
+  --meniscus-keyboard-strong: #07578f;
+  --meniscus-font-control: 1rem;
+  --meniscus-target: 2.75rem;
+  --meniscus-control-radius: 1rem;
+  --meniscus-pill: 999px;
+  --meniscus-press-scale: .97;
+  --meniscus-slider-lift: 1.19;
+  --meniscus-ease: cubic-bezier(.23, 1, .32, 1);
+  --meniscus-sheet-ease: cubic-bezier(.32, .72, 0, 1);
 }
 .dark, [data-meniscus-tone="dark"] {
   --meniscus-pigment: #0091ff;
   --meniscus-track: #636366;
   --meniscus-edge: #ffffff62;
   --meniscus-seam: #ffffff22;
+  --meniscus-keyboard: color-mix(in srgb, var(--meniscus-pigment) 34%, var(--meniscus-surface));
+  --meniscus-keyboard-ink: #f0f8ff;
+  --meniscus-keyboard-divider: #7cbbfa;
+  --meniscus-keyboard-strong: #0a5797;
 }
 .meniscus-switch {
   position: relative;
@@ -25,8 +44,8 @@
   appearance: none;
   box-sizing: border-box;
   vertical-align: middle;
-  width: 51px;
-  height: 31px;
+  width: 54px;
+  height: 33px;
   border-radius: 99px;
   background: var(--meniscus-track);
   cursor: pointer;
@@ -187,11 +206,13 @@
 .meniscus-morph-menu[data-state="closed"][data-meniscus-immediate] { animation: none }
 @keyframes meniscus-menu-exit { from { --meniscus-exit: 0 } to { --meniscus-exit: 1 } }
 
+[data-meniscus-motion="reduce"] { --meniscus-press-scale: 1; --meniscus-slider-lift: 1 }
 [data-meniscus-motion="reduce"] *, [data-meniscus-motion="reduce"] *::before, [data-meniscus-motion="reduce"] *::after {
   animation-duration: .001ms !important;
   transition-duration: .001ms !important;
 }
 @media (prefers-reduced-motion: reduce) {
+  :root:not([data-meniscus-motion="full"]) { --meniscus-press-scale: 1; --meniscus-slider-lift: 1 }
   :root:not([data-meniscus-motion="full"]) *, :root:not([data-meniscus-motion="full"]) *::before, :root:not([data-meniscus-motion="full"]) *::after {
     animation-duration: .001ms !important;
     transition-duration: .001ms !important;

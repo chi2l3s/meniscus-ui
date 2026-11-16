@@ -125,7 +125,7 @@ function CalendarRange() {
     <Example
       title="Range"
       containerClassName="lg:col-span-full 2xl:col-span-full"
-      className="p-12"
+      className="sm:p-8"
     >
       <Card className="mx-auto w-fit p-0">
         <CardContent className="p-0">
@@ -155,7 +155,7 @@ function CalendarRangeMultipleMonths() {
     <Example
       title="Range Multiple Months"
       containerClassName="lg:col-span-full 2xl:col-span-full"
-      className="p-12"
+      className="sm:p-8"
     >
       <Card className="mx-auto w-fit p-0">
         <CardContent className="p-0">

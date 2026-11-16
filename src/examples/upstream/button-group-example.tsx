@@ -470,10 +470,11 @@ function ButtonGroupNested() {
 }
 
 function ButtonGroupPagination() {
+  const [page, setPage] = useState(1)
   return (
     <Example title="Pagination">
       <ButtonGroup>
-        <Button variant="outline" size="sm">
+        <Button variant="outline" size="sm" aria-label="Previous page" disabled={page === 1} onClick={() => setPage(page - 1)} className="px-2.5">
           <IconPlaceholder
             lucide="ArrowLeftIcon"
             tabler="IconArrowLeft"
@@ -482,25 +483,13 @@ function ButtonGroupPagination() {
             remixicon="RiArrowLeftLine"
             data-icon="inline-start"
           />
-          Previous
         </Button>
-        <Button variant="outline" size="sm">
-          1
-        </Button>
-        <Button variant="outline" size="sm">
-          2
-        </Button>
-        <Button variant="outline" size="sm">
-          3
-        </Button>
-        <Button variant="outline" size="sm">
-          4
-        </Button>
-        <Button variant="outline" size="sm">
-          5
-        </Button>
-        <Button variant="outline" size="sm">
-          Next
+        {[1,2,3,4,5].map(index => (
+          <Button key={index} variant={page === index ? "default" : "outline"} size="sm" className="px-2.5"
+            aria-label={`Page ${index}`} aria-current={page === index ? "page" : undefined}
+            onClick={() => setPage(index)}>{index}</Button>
+        ))}
+        <Button variant="outline" size="sm" aria-label="Next page" disabled={page === 5} onClick={() => setPage(page + 1)} className="px-2.5">
           <IconPlaceholder
             lucide="ArrowRightIcon"
             tabler="IconArrowRight"

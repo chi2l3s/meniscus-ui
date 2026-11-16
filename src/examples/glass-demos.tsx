@@ -1,6 +1,8 @@
-import { Columns2, Ellipsis, LayoutGrid, List, SlidersHorizontal } from "lucide-react"
+import { Columns2, Ellipsis, LayoutGrid, List, RotateCcw, SlidersHorizontal, Sun } from "lucide-react"
 import { useState } from "react"
 import { Switch } from "@/components/ui/switch"
+import { Button } from "@/components/ui/button"
+import { Slider } from "@/components/ui/slider"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useGlassSurface } from "@/lib/use-glass-surface"
 import {
@@ -15,6 +17,19 @@ export function SwitchDemo() {
     <div className="specimen-symbol"><SlidersHorizontal size={20}/></div>
     <label htmlFor="optics-switch"><b>Ambient mode</b><span>{on ? "On" : "Off"}</span></label>
     <Switch id="optics-switch" checked={on} onCheckedChange={setOn} />
+  </div>
+}
+
+export function ExposureDemo() {
+  const [exposure,setExposure] = useState([68])
+  const glass = useGlassSurface<HTMLDivElement>(undefined,.8)
+  return <div className="specimen-exposure" data-meniscus-optical ref={glass}>
+    <Sun size={18} aria-hidden style={{ opacity: .4+exposure[0]*.006 }}/>
+    <div className="specimen-level">
+      <div><span>Exposure</span><output>{exposure[0]}%</output></div>
+      <Slider aria-label="Exposure" value={exposure} onValueChange={setExposure}/>
+    </div>
+    <Button size="icon-sm" aria-label="Reset exposure" onClick={()=>setExposure([68])}><RotateCcw size={16}/></Button>
   </div>
 }
 

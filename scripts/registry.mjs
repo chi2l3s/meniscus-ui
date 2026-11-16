@@ -30,12 +30,17 @@ const owner = new Map(Array.from(manifest.values()).flatMap(item=>item.files.map
 ])))
 const descriptions = new Map(catalog.map(item=>[item.name,item]))
 function asRegistryCss(parent) {
-  return Object.fromEntries(parent.nodes.filter(n=>n.type!=="comment").map(node=>{
-    if (node.type==="decl") return [node.prop,node.value+(node.important?" !important":"")]
-    if (node.type==="rule") return [node.selector,asRegistryCss(node)]
-    if (node.type==="atrule") return ["@"+node.name+" "+node.params,node.nodes?asRegistryCss(node):{}]
-    throw new Error("Unknown CSS node: "+node.type)
-  }))
+  const css = {}
+  for (const node of parent.nodes) {
+    if (node.type === "comment") continue
+    if (node.type === "decl") {
+      css[node.prop] = node.value + (node.important ? " !important" : "")
+      continue
+    }
+    const key = node.type === "rule" ? node.selector : `@${node.name}${node.params ? " "+node.params : ""}`
+    css[key] = { ...css[key], ...(node.nodes ? asRegistryCss(node) : {}) }
+  }
+  return css
 }
 
 const react = new Set(["react","react-dom","react/jsx-runtime"])
@@ -65,7 +70,9 @@ for (const item of manifest.values()) {
   if (name === "chart") packages.add("react-is@" + lock.packages["node_modules/react-is"].version)
   const glass = name==="glass" ? {
     devDependencies: ["tw-animate-css","shadcn@4.23.0"],
-    css: asRegistryCss(postcss.parse(await readFile("src/glass.css","utf8"))),
+    css: asRegistryCss(postcss.parse((await Promise.all(
+      ["src/glass.css", "src/components.css"].map(path => readFile(path,"utf8"))
+    )).join("\n"))),
   } : {}
   if (name==="glass") {
     // Preserve package imports at the top of the consumer's Tailwind CSS entry.

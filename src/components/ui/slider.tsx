@@ -3,6 +3,18 @@
 import * as React from "react"
 import { cn } from "cn"
 import { Slider as SliderPrimitive } from "radix-ui"
+import { useGlassSurface } from "@/lib/use-glass-surface"
+
+function SliderThumb({ label, labelledBy }: { label?: string; labelledBy?: string }) {
+  const surface = useGlassSurface<HTMLSpanElement>(undefined, .85)
+  return <SliderPrimitive.Thumb
+    ref={surface}
+    data-slot="slider-thumb"
+    aria-label={label}
+    aria-labelledby={labelledBy}
+    className="relative block shrink-0 select-none after:absolute after:-inset-2 disabled:pointer-events-none disabled:opacity-50"
+  />
+}
 
 function Slider({
   className,
@@ -45,10 +57,9 @@ function Slider({
         />
       </SliderPrimitive.Track>
       {Array.from({ length: _values.length }, (_, index) => (
-        <SliderPrimitive.Thumb
-          data-slot="slider-thumb"
-          key={index}
-          className="relative block size-3 shrink-0 rounded-full border border-ring bg-white ring-ring/50 transition-[color,box-shadow] select-none after:absolute after:-inset-2 hover:ring-3 focus-visible:ring-3 focus-visible:outline-hidden active:ring-3 disabled:pointer-events-none disabled:opacity-50"
+        <SliderThumb key={index}
+          label={_values.length === 1 ? props["aria-label"] : undefined}
+          labelledBy={_values.length === 1 ? props["aria-labelledby"] : undefined}
         />
       ))}
     </SliderPrimitive.Root>
