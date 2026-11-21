@@ -79,6 +79,12 @@ export function useGlassSurface<T extends HTMLElement>(ref?: React.Ref<T>, bend 
       const width = node.offsetWidth
       const height = node.offsetHeight
       const style = getComputedStyle(node)
+      if (profile === "dock") {
+        const inset = Number.parseFloat(style.getPropertyValue("--meniscus-lens-overscan")) || 0
+        if (width <= 2 * inset || height <= 2 * inset) return
+        lens.update({ width, height, panel: { x: inset, y: inset, width: width - 2 * inset, height: height - 2 * inset } })
+        return
+      }
       const radii = [style.borderTopLeftRadius,style.borderTopRightRadius,
         style.borderBottomRightRadius,style.borderBottomLeftRadius].map(value=>{
         const number = Number.parseFloat(value) || 0

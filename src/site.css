@@ -195,8 +195,8 @@ button:where(:not(:disabled)), summary { cursor: pointer; }
 }
 .optical-demo:has(.specimen-navigation) {
   background:
-    radial-gradient(ellipse 110% 80% at 52% 124%, #23395c 74%, #7596bb 75%, transparent 76%),
-    radial-gradient(ellipse 122% 66% at 33% 116%, #394f75 79%, #6689b1 80%, transparent 81%),
+    radial-gradient(ellipse 110% 80% at 52% 138%, #23395c 74%, #7596bb 75%, transparent 76%),
+    radial-gradient(ellipse 122% 66% at 33% 127%, #394f75 79%, #6689b1 80%, transparent 81%),
     linear-gradient(160deg, #20283e, #141c32);
 }
 .refractive-stage {

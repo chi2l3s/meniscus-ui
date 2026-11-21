@@ -1,6 +1,6 @@
 type Box = { x: number; y: number; width: number; height: number }
 type Shape = { width: number; height: number; radii?: number[]; panel?: Box }
-export type GlassProfile = "panel" | "lens"
+export type GlassProfile = "panel" | "lens" | "dock"
 
 const svgNS = "http://www.w3.org/2000/svg"
 const svg = <K extends keyof SVGElementTagNameMap>(tag: K) => document.createElementNS(svgNS,tag)
@@ -28,13 +28,16 @@ function displacement(
   const radii = (shape.radii ?? [27, 27, 27, 27]).map(radius =>
     Math.min(radius, box.width / 2, box.height / 2)
   )
-  const sample = Math.max(1, shape.width / 256, shape.height / 192)
+  const density = profile === "dock"
+    ? Math.min(3, Math.max(2, canvas.ownerDocument.defaultView?.devicePixelRatio ?? 1))
+    : 1
+  const sample = Math.max(1 / density, shape.width / (256 * density), shape.height / (192 * density))
   const width = canvas.width = Math.max(2, Math.ceil(shape.width / sample))
   const height = canvas.height = Math.max(2, Math.ceil(shape.height / sample))
   const map = context.createImageData(width, height)
   const halfWidth = box.width / 2
   const halfHeight = box.height / 2
-  const scale = profile === "lens" ? Math.max(halfWidth, halfHeight, 12) : Math.max(...radii, 1) * .42
+  const scale = profile === "panel" ? Math.max(...radii, 1) * .42 : Math.max(halfWidth, halfHeight, 12)
 
   for (let row = 0; row < height; row++) {
     const y = (row + .5) * shape.height / height - box.y
@@ -42,7 +45,14 @@ function displacement(
       const x = (column + .5) * shape.width / width - box.x
       let bendX = 0
       let bendY = 0
-      if (x >= 0 && x <= box.width && y >= 0 && y <= box.height) {
+      if (profile === "dock") {
+        const dx = x - halfWidth
+        const dy = y - halfHeight
+        const rim = smoothstep(.18, 1.2, Math.hypot(dx / halfWidth, dy / halfHeight))
+        const magnification = .22 + .08 * rim
+        bendX = -dx * magnification
+        bendY = -dy * magnification
+      } else if (x >= 0 && x <= box.width && y >= 0 && y <= box.height) {
         if (profile === "lens") {
           // Sleep 3 DockLens: magnify the captured scene, increasingly toward the lip.
           const dx = x - halfWidth
@@ -117,7 +127,7 @@ export function createGlassRefraction(element: HTMLElement, bend = 1, profile: G
   function updateStrength() {
     const intensity = Number.parseFloat(getComputedStyle(element).getPropertyValue("--meniscus-glass"))
     const amount = Number.isFinite(intensity) ? Math.max(0,Math.min(intensity,1.5)) : 1
-    const lift = profile === "lens" ? Number(element.dataset.meniscusLensLift ?? 0) : 1
+    const lift = profile === "panel" ? 1 : Number(element.dataset.meniscusLensLift ?? 0)
     field.setAttribute("scale", String(scale * bend * amount * lift))
   }
   function draw() {
@@ -147,7 +157,7 @@ export function createGlassRefraction(element: HTMLElement, bend = 1, profile: G
 
   const theme = new MutationObserver(updateStrength)
   theme.observe(element.ownerDocument.documentElement,{attributes:true,attributeFilter:["style","class"]})
-  if (profile === "lens") theme.observe(element, { attributes: true, attributeFilter: ["data-meniscus-lens-lift"] })
+  if (profile !== "panel") theme.observe(element, { attributes: true, attributeFilter: ["data-meniscus-lens-lift"] })
   const preferences = [
     matchMedia("(prefers-reduced-transparency: reduce)"),
     matchMedia("(prefers-contrast: more)"),

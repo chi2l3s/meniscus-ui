@@ -745,9 +745,6 @@
           "font-size": ".72rem",
           "line-height": "1.1"
         },
-        ".meniscus-tab-dock .meniscus-tab-lens": {
-          "--meniscus-lens-blur": ".7px"
-        },
         ".meniscus-tab-tray::before": {
           "content": "\"\"",
           "position": "absolute",
@@ -801,7 +798,7 @@
           "border-radius": "999px",
           "background": "var(--meniscus-pane)",
           "box-shadow": "inset 0 0 0 .75px var(--meniscus-rim-side), inset 0 1px 1px -.5px var(--meniscus-rim-top)",
-          "backdrop-filter": "var(--meniscus-refraction, blur(0px)) blur(calc(var(--meniscus-lens-blur, var(--meniscus-material-blur, 3px)) * var(--meniscus-glass)))"
+          "backdrop-filter": "var(--meniscus-refraction, blur(0px)) blur(calc(var(--meniscus-material-blur, 3px) * var(--meniscus-glass)))"
         },
         ".meniscus-tab-lens::after": {
           "content": "\"\"",
@@ -814,8 +811,37 @@
           "mask-composite": "exclude",
           "opacity": "var(--meniscus-lens-rim, 0)"
         },
-        ".meniscus-tab-dock .meniscus-tab-lens[data-meniscus-lens-lift]:not([data-meniscus-lens-lift=\"0.00\"])": {
-          "z-index": "1"
+        ".meniscus-tab-dock::before,\r\n.meniscus-tab-dock-rim": {
+          "inset": "-8px"
+        },
+        ".meniscus-tab-dock::before": {
+          "z-index": "-3",
+          "border-radius": "0",
+          "box-shadow": "none",
+          "clip-path": "var(--meniscus-dock-contour, inset(8px round 999px))"
+        },
+        ".meniscus-tab-dock-rim": {
+          "position": "absolute",
+          "z-index": "-1",
+          "width": "calc(100% + 16px)",
+          "height": "calc(100% + 16px)",
+          "fill": "none",
+          "stroke": "color-mix(in srgb, var(--meniscus-rim-top) 57%, var(--meniscus-rim-side))",
+          "stroke-width": ".8",
+          "pointer-events": "none"
+        },
+        ".meniscus-tab-dock .meniscus-tab-lens": {
+          "z-index": "-2",
+          "backdrop-filter": "none",
+          "isolation": "isolate"
+        },
+        ".meniscus-tab-sample": {
+          "--meniscus-lens-overscan": "12px",
+          "position": "absolute",
+          "z-index": "-1",
+          "inset": "calc(-1 * var(--meniscus-lens-overscan))",
+          "clip-path": "inset(var(--meniscus-lens-overscan) round 999px)",
+          "backdrop-filter": "var(--meniscus-refraction, blur(0px)) blur(calc(.55px * var(--meniscus-glass)))"
         },
         "[data-slot=\"dropdown-menu-content\"],\r\n[data-slot=\"dropdown-menu-sub-content\"],\r\n[data-slot=\"context-menu-content\"],\r\n[data-slot=\"context-menu-sub-content\"],\r\n[data-slot=\"menubar-content\"],\r\n[data-slot=\"menubar-sub-content\"],\r\n[data-slot=\"navigation-menu-viewport\"],\r\n[data-slot=\"command-dialog\"],\r\n[data-slot=\"combobox-content\"],\r\n[data-slot=\"select-content\"],\r\n[data-slot=\"popover-content\"],\r\n[data-slot=\"hover-card-content\"],\r\n[data-slot=\"dialog-content\"],\r\n[data-slot=\"alert-dialog-content\"],\r\n[data-slot=\"sheet-content\"],\r\n[data-slot=\"drawer-content\"],\r\n[data-slot=\"toast\"],\r\n[data-meniscus-optical]": {
           "--meniscus-refraction": "initial",

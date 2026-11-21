@@ -30,16 +30,47 @@ const tabsListVariants = cva("meniscus-tabs-list",{
   defaultVariants: { variant: "default" },
 })
 
+function dockContour(span: number, depth: number, position: number, reach: number, lift: number, vertical: boolean) {
+  // Match the overscan on both the tray material and its SVG rim.
+  const inset = 8
+  const edge = .4
+  const end = span - edge
+  const base = depth - edge
+  const radius = Math.min(span, depth) / 2 - edge
+  const start = edge + radius
+  const finish = end - radius
+  const sweep = vertical ? 0 : 1
+  const center = clamp(position, start, finish)
+  const first = Math.max(start, center - reach)
+  const last = Math.min(finish, center + reach)
+  const bulge = Math.min(4.5, depth * .08) * lift
+  const point = (x: number, y: number) => vertical
+    ? `${(y + inset).toFixed(2)} ${(x + inset).toFixed(2)}`
+    : `${(x + inset).toFixed(2)} ${(y + inset).toFixed(2)}`
+  const bow = (from: number, to: number, y: number, amount: number) =>
+    `L ${point(from, y)} C ${point((from + center) / 2, y)} ${point((from + center) / 2, y + amount)} ${point(center, y + amount)}
+     C ${point((to + center) / 2, y + amount)} ${point((to + center) / 2, y)} ${point(to, y)}`
+
+  return `M ${point(start, edge)} ${bow(first, last, edge, -bulge)} L ${point(finish, edge)}
+    A ${radius} ${radius} 0 0 ${sweep} ${point(end, edge + radius)} L ${point(end, base - radius)}
+    A ${radius} ${radius} 0 0 ${sweep} ${point(finish, base)}
+    ${bow(last, first, base, bulge)} L ${point(start, base)}
+    A ${radius} ${radius} 0 0 ${sweep} ${point(edge, base - radius)} L ${point(edge, edge + radius)}
+    A ${radius} ${radius} 0 0 ${sweep} ${point(start, edge)} Z`.replace(/\s+/g, " ")
+}
+
 function TabsList({
   className, variant = "default", children, ref, asChild,
   onPointerDown, onPointerMove, onPointerUp, onPointerCancel, onLostPointerCapture, onPointerLeave, ...props
 }: React.ComponentProps<typeof Primitive.List> & VariantProps<typeof tabsListVariants>) {
   const node = React.useRef<HTMLDivElement>(null)
   const lens = React.useRef<HTMLSpanElement>(null)
+  const sample = React.useRef<HTMLSpanElement>(null)
+  const rim = React.useRef<SVGPathElement>(null)
   const dock = variant === "dock"
   const hasLens = variant === "default" || dock
-  const lensSurface = useGlassSurface(lens,dock ? 1.65 : 1,false,"lens")
-  const geometry = React.useRef<{ vertical: boolean; width: number; height: number } | null>(null)
+  const lensSurface = useGlassSurface(dock ? sample : lens, dock ? 1.18 : 1, false, dock ? "dock" : "lens")
+  const geometry = React.useRef<{ vertical: boolean; width: number; height: number; span: number; depth: number } | null>(null)
   const active = React.useContext(TabsContext)
   const [springs] = React.useState(() => [spring(0,440,32),spring(0,410,33),spring(0,440,32)])
   const [position,lift,cross] = springs
@@ -56,14 +87,21 @@ function TabsList({
     const x = rect.vertical ? cross.value : position.value
     const y = rect.vertical ? position.value : cross.value
     const strength = held.toFixed(2)
-    if (thumb.dataset.meniscusLensLift !== strength) {
-      thumb.dataset.meniscusLensLift = strength
+    const opticalLayer = sample.current ?? thumb
+    if (opticalLayer.dataset.meniscusLensLift !== strength) {
+      opticalLayer.dataset.meniscusLensLift = strength
       thumb.style.setProperty("--meniscus-lens-rim", strength)
     }
     thumb.style.width = `${rect.width + growX * 2}px`
     thumb.style.height = `${rect.height + growY * 2}px`
     thumb.style.transform = `translate(${x - growX}px,${y - growY}px)`
     thumb.style.visibility = "visible"
+    if (dock && rect.span > 1 && rect.depth > 1) {
+      const size = rect.vertical ? rect.height : rect.width
+      const shape = dockContour(rect.span, rect.depth, position.value + size / 2, size * .78, held, rect.vertical)
+      rim.current?.setAttribute("d", shape)
+      node.current?.style.setProperty("--meniscus-dock-contour", `path("${shape}")`)
+    }
   }
   const invalidate = useGlassFrames(node, springs, paint)
 
@@ -83,7 +121,13 @@ function TabsList({
       follow(position,next)
       follow(cross,nextCross)
     }
-    geometry.current = { vertical, width: selected.offsetWidth, height: selected.offsetHeight }
+    geometry.current = {
+      vertical,
+      width: selected.offsetWidth,
+      height: selected.offsetHeight,
+      span: vertical ? list.clientHeight : list.clientWidth,
+      depth: vertical ? list.clientWidth : list.clientHeight,
+    }
     position.target = next
     cross.target = nextCross
     paint()
@@ -103,7 +147,11 @@ function TabsList({
     const mutation = new MutationObserver(observe)
     mutation.observe(list,{ subtree:true, childList:true, attributes:true, attributeFilter:["data-state","data-orientation"] })
     observe()
-    return () => { resize.disconnect(); mutation.disconnect() }
+    return () => {
+      resize.disconnect()
+      mutation.disconnect()
+      if (dock) list.style.removeProperty("--meniscus-dock-contour")
+    }
   }, [hasLens, dock])
 
   const coordinate = (e: React.PointerEvent) => geometry.current?.vertical ? e.clientY : e.clientX
@@ -138,7 +186,14 @@ function TabsList({
     invalidate()
   }
 
-  const optics = hasLens && <span aria-hidden ref={lensSurface} className="meniscus-tab-lens"/>
+  const optics = hasLens && <>
+    {dock && <svg className="meniscus-tab-dock-rim" aria-hidden="true" focusable="false">
+      <path ref={rim}/>
+    </svg>}
+    <span aria-hidden ref={dock ? lens : lensSurface} className="meniscus-tab-lens">
+      {dock && <span ref={lensSurface} className="meniscus-tab-sample"/>}
+    </span>
+  </>
   const child = React.isValidElement<{children?: React.ReactNode}>(children) ? children : null
   return (
     <Primitive.List
