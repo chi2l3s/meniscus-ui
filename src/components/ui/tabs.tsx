@@ -36,7 +36,7 @@ function TabsList({
 }: React.ComponentProps<typeof Primitive.List> & VariantProps<typeof tabsListVariants>) {
   const node = React.useRef<HTMLDivElement>(null)
   const lens = React.useRef<HTMLSpanElement>(null)
-  const lensSurface = useGlassSurface(lens,.88)
+  const lensSurface = useGlassSurface(lens,1,false,"lens")
   const geometry = React.useRef<{ vertical: boolean; width: number; height: number } | null>(null)
   const active = React.useContext(TabsContext)
   const [springs] = React.useState(() => [spring(0,440,32),spring(0,410,33),spring(0,440,32)])
@@ -49,12 +49,18 @@ function TabsList({
     const rect = geometry.current
     if (!thumb || !rect) return
     const held = clamp(lift.value)
-    const grow = held*9
+    const growX = rect.width * .14 * held
+    const growY = rect.height * .19 * held
     const x = rect.vertical ? cross.value : position.value
     const y = rect.vertical ? position.value : cross.value
-    thumb.style.width = `${rect.width+grow*2}px`
-    thumb.style.height = `${rect.height+grow*2}px`
-    thumb.style.transform = `translate(${x-grow}px,${y-grow}px)`
+    const strength = held.toFixed(2)
+    if (thumb.dataset.meniscusLensLift !== strength) {
+      thumb.dataset.meniscusLensLift = strength
+      thumb.style.setProperty("--meniscus-lens-rim", strength)
+    }
+    thumb.style.width = `${rect.width + growX * 2}px`
+    thumb.style.height = `${rect.height + growY * 2}px`
+    thumb.style.transform = `translate(${x - growX}px,${y - growY}px)`
     thumb.style.visibility = "visible"
   }
   const invalidate = useGlassFrames(node, springs, paint)

@@ -59,14 +59,14 @@ function GlassMenuRim() {
   const rimId = React.useId()
   return <svg className="meniscus-menu-rim" aria-hidden="true" focusable="false">
     <defs>
-      <linearGradient id={rimId} x1="0%" y1="0%" x2="92%" y2="100%">
-        <stop offset="0" stopColor="currentColor" stopOpacity=".85"/>
-        <stop offset=".32" stopColor="currentColor" stopOpacity=".35"/>
-        <stop offset=".63" stopColor="currentColor" stopOpacity=".12"/>
-        <stop offset="1" stopColor="currentColor" stopOpacity=".53"/>
+      <linearGradient id={rimId} x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0" stopColor="white" stopOpacity=".39"/>
+        <stop offset=".33" stopColor="white" stopOpacity=".05"/>
+        <stop offset=".67" stopColor="black" stopOpacity=".25"/>
+        <stop offset="1" stopColor="white" stopOpacity=".20"/>
       </linearGradient>
     </defs>
-    <path data-meniscus-rim fill="none" stroke={`url(#${rimId})`} strokeWidth="1" strokeLinejoin="round"/>
+    <path data-meniscus-rim fill="none" stroke={`url(#${rimId})`} strokeWidth=".8" strokeLinejoin="round"/>
   </svg>
 }
 

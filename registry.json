@@ -624,6 +624,9 @@
           "--meniscus-pane": "color-mix(in srgb, var(--meniscus-surface) var(--meniscus-fill), transparent)",
           "--meniscus-edge": "#ffffff91",
           "--meniscus-seam": "#10182230",
+          "--meniscus-rim-top": "#ffffff63",
+          "--meniscus-rim-side": "#10182225",
+          "--meniscus-rim-bottom": "#10182220",
           "--meniscus-card": "var(--card, var(--meniscus-surface))",
           "--meniscus-control": "var(--muted, #e8ebef)",
           "--meniscus-control-hover": "color-mix(in srgb, var(--meniscus-control) 88%, var(--meniscus-ink-color))",
@@ -646,6 +649,9 @@
           "--meniscus-track": "#636366",
           "--meniscus-edge": "#ffffff62",
           "--meniscus-seam": "#ffffff22",
+          "--meniscus-rim-top": "#ffffff42",
+          "--meniscus-rim-side": "#ffffff15",
+          "--meniscus-rim-bottom": "#ffffff20",
           "--meniscus-keyboard": "color-mix(in srgb, var(--meniscus-pigment) 34%, var(--meniscus-surface))",
           "--meniscus-keyboard-ink": "#f0f8ff",
           "--meniscus-keyboard-divider": "#7cbbfa",
@@ -733,8 +739,8 @@
           "pointer-events": "none",
           "border-radius": "inherit",
           "background": "var(--meniscus-pane)",
-          "box-shadow": "inset 0 1px var(--meniscus-edge), 0 0 0 1px var(--meniscus-seam)",
-          "backdrop-filter": "blur(calc(2px * var(--meniscus-glass)))"
+          "box-shadow": "inset 0 0 0 .75px var(--meniscus-rim-side), inset 0 1px 1px -.5px var(--meniscus-rim-top)",
+          "backdrop-filter": "blur(calc(3px * var(--meniscus-glass)))"
         },
         ".meniscus-tabs-trigger": {
           "cursor": "pointer",
@@ -777,15 +783,26 @@
           "left": "0",
           "border-radius": "999px",
           "background": "var(--meniscus-pane)",
-          "box-shadow": "inset 0 0 0 1px var(--meniscus-edge), inset 0 1px 3px var(--meniscus-edge), 0 2px 8px #130e2929",
+          "box-shadow": "inset 0 0 0 .75px var(--meniscus-rim-side), inset 0 1px 1px -.5px var(--meniscus-rim-top)",
           "backdrop-filter": "var(--meniscus-refraction, blur(0px)) blur(calc(var(--meniscus-material-blur, 3px) * var(--meniscus-glass)))"
+        },
+        ".meniscus-tab-lens::after": {
+          "content": "\"\"",
+          "position": "absolute",
+          "inset": "0",
+          "border-radius": "inherit",
+          "padding": ".8px",
+          "background": "linear-gradient(#ffffff63, #ffffff0d 33%, #00000040 67%, #ffffff33)",
+          "mask": "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
+          "mask-composite": "exclude",
+          "opacity": "var(--meniscus-lens-rim, 0)"
         },
         "[data-slot=\"dropdown-menu-content\"],\r\n[data-slot=\"dropdown-menu-sub-content\"],\r\n[data-slot=\"context-menu-content\"],\r\n[data-slot=\"context-menu-sub-content\"],\r\n[data-slot=\"menubar-content\"],\r\n[data-slot=\"menubar-sub-content\"],\r\n[data-slot=\"navigation-menu-viewport\"],\r\n[data-slot=\"command-dialog\"],\r\n[data-slot=\"combobox-content\"],\r\n[data-slot=\"select-content\"],\r\n[data-slot=\"popover-content\"],\r\n[data-slot=\"hover-card-content\"],\r\n[data-slot=\"dialog-content\"],\r\n[data-slot=\"alert-dialog-content\"],\r\n[data-slot=\"sheet-content\"],\r\n[data-slot=\"drawer-content\"],\r\n[data-slot=\"toast\"],\r\n[data-meniscus-optical]": {
           "--meniscus-refraction": "initial",
           "--meniscus-material-blur": "initial",
           "background": "var(--meniscus-pane)",
-          "box-shadow": "inset 0 1px 0 var(--meniscus-edge), inset 0 -1px 0 #14202d21, inset 0 0 0 1px var(--meniscus-seam), 0 8px 30px #13213129",
-          "backdrop-filter": "var(--meniscus-refraction, blur(0px)) blur(calc(var(--meniscus-material-blur, 9px) * var(--meniscus-glass) * var(--meniscus-blur-multiplier, 1)))",
+          "box-shadow": "inset 0 0 0 .75px var(--meniscus-rim-side), inset 0 1px 1px -.5px var(--meniscus-rim-top),\r\n    inset 0 -1px 1px -.5px var(--meniscus-rim-bottom), 0 8px 24px #11121c17",
+          "backdrop-filter": "var(--meniscus-refraction, blur(0px)) blur(calc(var(--meniscus-material-blur, 4.5px) * var(--meniscus-glass) * var(--meniscus-blur-multiplier, 1)))",
           "--tw-animation-duration": "calc(170ms * var(--meniscus-motion))"
         },
         "[data-slot=\"tooltip-content\"]": {
@@ -813,9 +830,9 @@
           "position": "absolute",
           "z-index": "-1",
           "inset": "var(--meniscus-bleed, 0px)",
-          "clip-path": "var(--meniscus-material-contour, inset(0 round 25px))",
+          "clip-path": "var(--meniscus-material-contour, inset(0 round 27px))",
           "background": "var(--meniscus-pane)",
-          "backdrop-filter": "var(--meniscus-refraction, blur(0px)) blur(calc(var(--meniscus-material-blur, 9px) * var(--meniscus-glass)))",
+          "backdrop-filter": "var(--meniscus-refraction, blur(0px)) blur(calc(var(--meniscus-material-blur, 4.5px) * var(--meniscus-glass)))",
           "opacity": "var(--meniscus-menu-visibility, 1)",
           "pointer-events": "none"
         },
@@ -831,7 +848,6 @@
           "width": "100%",
           "height": "100%",
           "overflow": "visible",
-          "color": "color-mix(in srgb, white 74%, var(--meniscus-ink-color))",
           "opacity": "var(--meniscus-menu-visibility, 1)",
           "pointer-events": "none"
         },
@@ -927,9 +943,12 @@
         ":where([data-slot]):is(button, a[href], input, textarea, select, [tabindex], [role^=\"menuitem\"]):focus-visible": {
           "outline": "none"
         },
-        ":where([data-slot]):is(button, a[href], select, [role=\"tab\"], [role=\"option\"]):not([role^=\"menuitem\"], [data-slot=\"select-item\"]):focus-visible,\r\n:where([data-slot]):is([role=\"tab\"], [role=\"option\"]):not([data-slot=\"select-item\"])[data-highlighted]": {
+        ":where([data-slot]):is(button, a[href], select, [role=\"tab\"], [role=\"option\"]):not([role^=\"menuitem\"], [data-slot=\"select-item\"], .meniscus-tabs-trigger):focus-visible,\r\n:where([data-slot]):is([role=\"tab\"], [role=\"option\"]):not([data-slot=\"select-item\"], .meniscus-tabs-trigger)[data-highlighted]": {
           "background-color": "var(--meniscus-keyboard)",
           "color": "var(--meniscus-keyboard-ink)"
+        },
+        ".meniscus-tabs-trigger:focus-visible": {
+          "background-color": "color-mix(in srgb, var(--meniscus-ink-color) 11%, transparent)"
         },
         ":where([data-slot]):is([role^=\"menuitem\"], [data-slot=\"select-item\"])": {
           "transition": "background-color calc(120ms * var(--meniscus-motion)) ease-out"
@@ -975,9 +994,9 @@
         },
         "[data-slot=\"button\"][data-variant=\"outline\"]": {
           "background": "var(--meniscus-pane)",
-          "border-color": "var(--meniscus-seam)",
-          "box-shadow": "inset 0 1px var(--meniscus-edge), 0 2px 5px #10263c14",
-          "backdrop-filter": "var(--meniscus-refraction, blur(0px)) blur(calc(var(--meniscus-material-blur, 6px) * var(--meniscus-glass)))"
+          "border-color": "var(--meniscus-rim-side)",
+          "box-shadow": "inset 0 1px 1px -.5px var(--meniscus-rim-top)",
+          "backdrop-filter": "var(--meniscus-refraction, blur(0px)) blur(calc(var(--meniscus-material-blur, 4.5px) * var(--meniscus-glass)))"
         },
         "[data-slot=\"button\"][data-variant=\"secondary\"]": {
           "background": "var(--meniscus-control)"
@@ -1433,8 +1452,8 @@
           "font-size": "var(--meniscus-font-control)",
           "max-inline-size": "calc(100vw - 1.25rem)"
         },
-        "[data-slot=\"dropdown-menu-content\"].meniscus-morph-menu": {
-          "border-radius": "1.56rem"
+        ":is([data-slot=\"dropdown-menu-content\"], [data-slot=\"dropdown-menu-sub-content\"]).meniscus-morph-menu": {
+          "border-radius": "27px"
         },
         ":is([data-slot=\"dropdown-menu-content\"], [data-slot=\"dropdown-menu-sub-content\"]) > .meniscus-menu-ink": {
           "padding": ".45rem"

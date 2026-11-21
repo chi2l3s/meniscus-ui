@@ -36,7 +36,7 @@ export function menuContour(panel: DOMRect, anchor: DOMRect, progress: number, s
   const top = mix(from.t,to.t,p)
   const bottom = mix(from.b,to.b,p)
   const triggerRadius = Math.min(from.r-from.l,from.b-from.t)/2
-  const radius = Math.min((right-left)/2,(bottom-top)/2,mix(triggerRadius,25,clamp(p)))
+  const radius = Math.min((right-left)/2,(bottom-top)/2,mix(triggerRadius,27,clamp(p)))
   const point = (x: number,y: number) => toPanel(x,y).map(value=>Math.round((value+offset)*100)/100).join(" ")
 
   const anchorX = (from.l+from.r)/2

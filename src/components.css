@@ -18,10 +18,13 @@
   outline: none;
 }
 
-:where([data-slot]):is(button, a[href], select, [role="tab"], [role="option"]):not([role^="menuitem"], [data-slot="select-item"]):focus-visible,
-:where([data-slot]):is([role="tab"], [role="option"]):not([data-slot="select-item"])[data-highlighted] {
+:where([data-slot]):is(button, a[href], select, [role="tab"], [role="option"]):not([role^="menuitem"], [data-slot="select-item"], .meniscus-tabs-trigger):focus-visible,
+:where([data-slot]):is([role="tab"], [role="option"]):not([data-slot="select-item"], .meniscus-tabs-trigger)[data-highlighted] {
   background-color: var(--meniscus-keyboard);
   color: var(--meniscus-keyboard-ink);
+}
+.meniscus-tabs-trigger:focus-visible {
+  background-color: color-mix(in srgb, var(--meniscus-ink-color) 11%, transparent);
 }
 :where([data-slot]):is([role^="menuitem"], [data-slot="select-item"]) {
   transition: background-color calc(120ms * var(--meniscus-motion)) ease-out;
@@ -70,9 +73,9 @@
 }
 [data-slot="button"][data-variant="outline"] {
   background: var(--meniscus-pane);
-  border-color: var(--meniscus-seam);
-  box-shadow: inset 0 1px var(--meniscus-edge), 0 2px 5px #10263c14;
-  backdrop-filter: var(--meniscus-refraction, blur(0px)) blur(calc(var(--meniscus-material-blur, 6px) * var(--meniscus-glass)));
+  border-color: var(--meniscus-rim-side);
+  box-shadow: inset 0 1px 1px -.5px var(--meniscus-rim-top);
+  backdrop-filter: var(--meniscus-refraction, blur(0px)) blur(calc(var(--meniscus-material-blur, 4.5px) * var(--meniscus-glass)));
 }
 [data-slot="button"][data-variant="secondary"] { background: var(--meniscus-control); }
 [data-slot="button"][data-variant="destructive"] {
@@ -313,7 +316,7 @@
   font-size: var(--meniscus-font-control);
   max-inline-size: calc(100vw - 1.25rem);
 }
-[data-slot="dropdown-menu-content"].meniscus-morph-menu { border-radius: 1.56rem; }
+:is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]).meniscus-morph-menu { border-radius: 27px; }
 :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]) > .meniscus-menu-ink { padding: .45rem; }
 :is([data-slot="dropdown-menu-sub-content"], [data-slot="context-menu-sub-content"], [data-slot="menubar-sub-content"]) {
   translate: var(--meniscus-submenu-shift, 0px) var(--meniscus-submenu-shift-y, 0px);

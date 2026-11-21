@@ -62,10 +62,10 @@ Buttons and text fields use a 44 CSS pixel default control height. Larger action
 | `data-meniscus-motion` | `system` | Set on `html` to `system`, `reduce`, or `full` |
 
 - **Switch.** Canvas 2D evaluates the Sleep 3 capsule formula, two rim samples and pigment tint. Press to lift the lens, drag across the track, or use Space. If Canvas 2D is unavailable, the Radix switch uses a CSS track and thumb.
-- **Tabs.** The selected capsule tracks the pointer and projects its release to a tab. The tab list retains Radix roving focus and keyboard activation. Its lens samples the backdrop through the same displacement engine as the overlays.
+- **Tabs.** The selected capsule tracks the pointer and projects its release to a tab. The tab list retains Radix roving focus and keyboard activation. Holding the lens expands it and magnifies the backdrop.
 - **Slider.** The thumb expands while held. Its optical layer draws from the slider’s own track palette, including horizontal, vertical and inverted ranges. Arrow keys move the thumb in the configured steps.
 - **Dropdown Menu.** A spring retargets to the open or closed state. One contour connects the trigger droplet to the panel and determines the rim, the text clip and the optical displacement map. Keyboard dismissal restores focus through Radix.
-- **Other overlays.** Menus, popovers, dialogs and sheets have a transparent fill. In Chromium, a Canvas 2D pass generates a displacement map from the component’s outline and an SVG filter applies it to the composited backdrop. At the rim the map bends the backdrop inward, with a falloff towards the center. Browsers without SVG backdrop support use colorless CSS blur. Both paths work without WebGL.
+- **Other overlays.** Menus, popovers, dialogs and sheets have a transparent fill. In Chromium, a Canvas 2D pass generates the rounded panel’s displacement map and an SVG filter applies it to the composited backdrop. Refraction is concentrated near the rim. Browsers without SVG backdrop support use colorless CSS blur. Both paths work without WebGL.
 - Cards, forms and text remain in the content layer. Reduced motion takes precedence over springs and transition duration. Increased contrast and reduced transparency make surfaces opaque.
 
 ## Sources

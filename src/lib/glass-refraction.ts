@@ -1,105 +1,83 @@
-type Shape = { width: number; height: number; radii?: number[]; path?: string }
+type Box = { x: number; y: number; width: number; height: number }
+type Shape = { width: number; height: number; radii?: number[]; panel?: Box }
+export type GlassProfile = "panel" | "lens"
 
 const svgNS = "http://www.w3.org/2000/svg"
 const svg = <K extends keyof SVGElementTagNameMap>(tag: K) => document.createElementNS(svgNS,tag)
 let nextId = 0
 
 // SVG-backed backdrop filters sample the real composited backdrop in Chromium.
-// Other engines keep the CSS material when they cannot use an SVG backdrop.
 function supportsRefraction() {
   return typeof window !== "undefined"
     && /(?:Chrome|Chromium|Edg)\//.test(navigator.userAgent)
-    && CSS.supports("backdrop-filter","url(#glass-refraction)")
-    && typeof Path2D !== "undefined"
+    && CSS.supports("backdrop-filter", "url(#glass-refraction)")
+}
+
+function smoothstep(from: number, to: number, value: number) {
+  const t = Math.max(0, Math.min(1, (value - from) / (to - from)))
+  return t * t * (3 - 2 * t)
 }
 
 function displacement(
   canvas: HTMLCanvasElement,
   context: CanvasRenderingContext2D,
   shape: Shape,
+  profile: GlassProfile,
 ) {
-  const sample = Math.max(1.8,shape.width/192,shape.height/160)
-  const w = Math.max(2,Math.ceil(shape.width/sample))
-  const h = Math.max(2,Math.ceil(shape.height/sample))
-  canvas.width = w
-  canvas.height = h
-  const stepX = shape.width/w
-  const stepY = shape.height/h
-  const diagonal = Math.hypot(stepX,stepY)
-  context.setTransform(1/stepX,0,0,1/stepY,0,0)
-  if (shape.path) context.fill(new Path2D(shape.path))
-  else {
-    context.beginPath()
-    context.roundRect(0,0,shape.width,shape.height,shape.radii ?? 0)
-    context.fill()
-  }
-  const ink = context.getImageData(0,0,w,h).data
-  const map = context.createImageData(w,h)
-  const distance = new Float32Array(w*h)
-  const inside = (i: number) => ink[i*4+3]>=128
-  // Seed the signed distance field at the actual contour and propagate it in two passes.
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const i = y*w+x
-    const side = inside(i)
-    const partial = ink[i*4+3] > 0 && ink[i*4+3] < 255
-    distance[i] = partial
-      || (x>0 && inside(i-1)!==side) || (x<w-1 && inside(i+1)!==side)
-      || (y>0 && inside(i-w)!==side) || (y<h-1 && inside(i+w)!==side)
-      || (side && (x===0 || y===0 || x===w-1 || y===h-1))
-      ? (partial ? Math.abs(ink[i*4+3]/255-.5)*sample : sample*.5)
-      : 100000
-  }
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const i = y*w+x
-    if (x>0) distance[i] = Math.min(distance[i],distance[i-1]+stepX)
-    if (y>0) {
-      distance[i] = Math.min(distance[i],distance[i-w]+stepY)
-      if (x>0) distance[i] = Math.min(distance[i],distance[i-w-1]+diagonal)
-      if (x<w-1) distance[i] = Math.min(distance[i],distance[i-w+1]+diagonal)
-    }
-  }
-  for (let y = h-1; y >= 0; y--) for (let x = w-1; x >= 0; x--) {
-    const i = y*w+x
-    if (x<w-1) distance[i] = Math.min(distance[i],distance[i+1]+stepX)
-    if (y<h-1) {
-      distance[i] = Math.min(distance[i],distance[i+w]+stepY)
-      if (x>0) distance[i] = Math.min(distance[i],distance[i+w-1]+diagonal)
-      if (x<w-1) distance[i] = Math.min(distance[i],distance[i+w+1]+diagonal)
-    }
-  }
-  for (let i = 0; i < distance.length; i++) if (inside(i)) distance[i] = -distance[i]
+  const box = shape.panel ?? { x: 0, y: 0, width: shape.width, height: shape.height }
+  const radii = (shape.radii ?? [27, 27, 27, 27]).map(radius =>
+    Math.min(radius, box.width / 2, box.height / 2)
+  )
+  const sample = Math.max(1, shape.width / 256, shape.height / 192)
+  const width = canvas.width = Math.max(2, Math.ceil(shape.width / sample))
+  const height = canvas.height = Math.max(2, Math.ceil(shape.height / sample))
+  const map = context.createImageData(width, height)
+  const halfWidth = box.width / 2
+  const halfHeight = box.height / 2
+  const scale = profile === "lens" ? Math.max(halfWidth, halfHeight, 12) : Math.max(...radii, 1) * .42
 
-  function signed(x: number,y: number) {
-    if (x<0 || x>=w || y<0 || y>=h) return sample*.8
-    return distance[y*w+x]
-  }
-  const edgeWidth = Math.min(14,Math.min(shape.width,shape.height)*.23)
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const i = y*w+x
-    const d = distance[i]
-    let dx = 0
-    let dy = 0
-    if (d < sample && d > -edgeWidth*4) {
-      const nx = (signed(x+1,y)-signed(x-1,y))/(2*stepX)
-      const ny = (signed(x,y+1)-signed(x,y-1))/(2*stepY)
-      const length = Math.hypot(nx,ny) || 1
-      // Same inward, exponential edge sampling as the Sleep 3 optical pass.
-      const strength = Math.exp(-Math.abs(d)/edgeWidth)
-      dx = -nx/length*strength*.43
-      dy = -ny/length*strength*.43
+  for (let row = 0; row < height; row++) {
+    const y = (row + .5) * shape.height / height - box.y
+    for (let column = 0; column < width; column++) {
+      const x = (column + .5) * shape.width / width - box.x
+      let bendX = 0
+      let bendY = 0
+      if (x >= 0 && x <= box.width && y >= 0 && y <= box.height) {
+        if (profile === "lens") {
+          // Sleep 3 DockLens: magnify the captured scene, increasingly toward the lip.
+          const dx = x - halfWidth
+          const dy = y - halfHeight
+          const rim = smoothstep(.35, 1, Math.hypot(dx / halfWidth, dy / halfHeight))
+          const magnification = .16 + .18 * rim
+          bendX = -dx * magnification
+          bendY = -dy * magnification
+        } else {
+          // Sleep 3 PanelRefraction: only the outer part of the rounded panel bends light.
+          const [topLeft, topRight, bottomRight, bottomLeft] = radii
+          const radius = x < halfWidth
+            ? (y < halfHeight ? topLeft : bottomLeft)
+            : (y < halfHeight ? topRight : bottomRight)
+          if (radius > 0) {
+            const dx = x - Math.max(radius, Math.min(x, box.width - radius))
+            const dy = y - Math.max(radius, Math.min(y, box.height - radius))
+            const edge = smoothstep(.57, 1, Math.hypot(dx, dy) / radius)
+            bendX = -dx * edge * .08
+            bendY = -dy * edge * .08
+          }
+        }
+      }
+      const i = (row * width + column) * 4
+      map.data[i] = 255 * (.5 + bendX / scale)
+      map.data[i + 1] = 255 * (.5 + bendY / scale)
+      map.data[i + 2] = 128
+      map.data[i + 3] = 255
     }
-    const body = d<0 ? .026 : 0
-    map.data[i*4] = 255*(.5+dx-body*((x+.5)/w*2-1))
-    map.data[i*4+1] = 255*(.5+dy-body*((y+.5)/h*2-1))
-    map.data[i*4+2] = 128
-    map.data[i*4+3] = 255
   }
-  context.setTransform(1,0,0,1,0,0)
-  context.putImageData(map,0,0)
-  return canvas.toDataURL()
+  context.putImageData(map, 0, 0)
+  return { url: canvas.toDataURL(), scale }
 }
 
-export function createGlassRefraction(element: HTMLElement, bend = 1) {
+export function createGlassRefraction(element: HTMLElement, bend = 1, profile: GlassProfile = "panel") {
   if (!supportsRefraction()) return
   const canvas = element.ownerDocument.createElement("canvas")
   const context = canvas.getContext("2d",{ willReadFrequently:true })
@@ -135,24 +113,27 @@ export function createGlassRefraction(element: HTMLElement, bend = 1) {
   let latest: Shape | undefined
   let rendered = ""
   let lastFrame = -Infinity
+  let scale = 0
   function updateStrength() {
     const intensity = Number.parseFloat(getComputedStyle(element).getPropertyValue("--meniscus-glass"))
     const amount = Number.isFinite(intensity) ? Math.max(0,Math.min(intensity,1.5)) : 1
-    field.setAttribute("scale",String(52*bend*amount))
+    const lift = profile === "lens" ? Number(element.dataset.meniscusLensLift ?? 0) : 1
+    field.setAttribute("scale", String(scale * bend * amount * lift))
   }
   function draw() {
     timer = undefined
     if (!latest || !element.isConnected) return
-    const {width,height,path,radii} = latest
-    const key = [width,height,path ?? radii?.join(":")].join("|")
+    const { width, height, radii, panel } = latest
+    const key = [width, height, radii?.join(":"), panel && Object.values(panel).join(":")].join("|")
     if (key === rendered || width < 2 || height < 2) return
     lastFrame = performance.now()
-    const data = displacement(canvas,context!,latest)
+    const data = displacement(canvas, context!, latest, profile)
+    scale = data.scale
     image.setAttribute("width",String(width))
     image.setAttribute("height",String(height))
-    image.setAttribute("href",data)
+    image.setAttribute("href", data.url)
     element.style.setProperty("--meniscus-refraction",`url("#${id}")`)
-    element.style.setProperty("--meniscus-material-blur","1.15px")
+    element.style.setProperty("--meniscus-material-blur", profile === "lens" ? "1.25px" : "2.75px")
     rendered = key
     updateStrength()
   }
@@ -166,6 +147,7 @@ export function createGlassRefraction(element: HTMLElement, bend = 1) {
 
   const theme = new MutationObserver(updateStrength)
   theme.observe(element.ownerDocument.documentElement,{attributes:true,attributeFilter:["style","class"]})
+  if (profile === "lens") theme.observe(element, { attributes: true, attributeFilter: ["data-meniscus-lens-lift"] })
   const preferences = [
     matchMedia("(prefers-reduced-transparency: reduce)"),
     matchMedia("(prefers-contrast: more)"),

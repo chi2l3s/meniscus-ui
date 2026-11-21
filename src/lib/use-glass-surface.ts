@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback } from "react"
-import { createGlassRefraction } from "@/lib/glass-refraction"
+import { createGlassRefraction, type GlassProfile } from "@/lib/glass-refraction"
 
 export function keepInsideViewport(node: HTMLElement, stackOnCollision = false) {
   const wrapper = node.closest<HTMLElement>("[data-radix-popper-content-wrapper]")
@@ -62,7 +62,7 @@ export function keepInsideViewport(node: HTMLElement, stackOnCollision = false) 
   }
 }
 
-export function useGlassSurface<T extends HTMLElement>(ref?: React.Ref<T>, bend = 1, constrainX = false) {
+export function useGlassSurface<T extends HTMLElement>(ref?: React.Ref<T>, bend = 1, constrainX = false, profile: GlassProfile = "panel") {
   return useCallback((node: T | null) => {
     const teardown = typeof ref === "function" ? ref(node) : undefined
     if (ref && typeof ref !== "function") ref.current = node
@@ -73,7 +73,7 @@ export function useGlassSurface<T extends HTMLElement>(ref?: React.Ref<T>, bend 
     }
     if (!node) return
     const releasePosition = constrainX ? keepInsideViewport(node) : undefined
-    const lens = createGlassRefraction(node,bend)
+    const lens = createGlassRefraction(node,bend,profile)
     if (!lens) return () => { releasePosition?.(); exposeNull() }
     const update = () => {
       const width = node.offsetWidth
@@ -95,5 +95,5 @@ export function useGlassSurface<T extends HTMLElement>(ref?: React.Ref<T>, bend 
       releasePosition?.()
       exposeNull()
     }
-  },[ref,bend,constrainX])
+  },[ref,bend,constrainX,profile])
 }

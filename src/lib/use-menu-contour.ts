@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react"
-import { clamp, follow, motionFactor, smoothstep, spring, useGlassFrames } from "@/lib/glass-motion"
+import { clamp, follow, mix, motionFactor, smoothstep, spring, useGlassFrames } from "@/lib/glass-motion"
 import { menuContour } from "@/lib/menu-contour"
 import { createGlassRefraction } from "@/lib/glass-refraction"
 
@@ -50,11 +50,20 @@ export function useMenuContour(node: React.RefObject<HTMLDivElement | null>, ele
     element.style.setProperty("--meniscus-bleed", `-${bleed}px`)
     const material = menuContour(panel,source,p,side,bleed)
     element.style.setProperty("--meniscus-material-contour", `path("${material}")`)
-    if (p > .015) refraction.current?.update({
-      width: panel.width+bleed*2,
-      height: panel.height+bleed*2,
-      path: material,
-    })
+    if (p > .015) {
+      const radius = mix(Math.min(source.width, source.height) / 2, 27, Math.min(p, 1))
+      refraction.current?.update({
+        width: panel.width + bleed * 2,
+        height: panel.height + bleed * 2,
+        radii: [radius, radius, radius, radius],
+        panel: {
+          x: mix(source.left - panel.left, 0, p) + bleed,
+          y: mix(source.top - panel.top, 0, p) + bleed,
+          width: mix(source.width, panel.width, p),
+          height: mix(source.height, panel.height, p),
+        },
+      })
+    }
     if (!submenu && p > .008 && trigger) {
       trigger.setAttribute("data-meniscus-anchor","")
       trigger.style.setProperty("--meniscus-trigger-opacity",String(1-smoothstep(0,.25,p)))
@@ -64,7 +73,7 @@ export function useMenuContour(node: React.RefObject<HTMLDivElement | null>, ele
   const invalidate = useGlassFrames(node,[progress],paint)
   useLayoutEffect(() => {
     if (!element) return
-    refraction.current = createGlassRefraction(element,1.1)
+    refraction.current = createGlassRefraction(element,1.75)
     const sync = () => {
       const open = element.dataset.state === "open"
       const immediate = element.hasAttribute("data-meniscus-immediate")

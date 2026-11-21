@@ -81,6 +81,7 @@ button:where(:not(:disabled)), summary { cursor: pointer; }
   position: relative; isolation: isolate; border-radius: 25px;
   --meniscus-surface: #1b2c42; --meniscus-ink-color: #f0f8ff; --meniscus-track: #737e8b;
   --meniscus-edge: #ffffff80; --meniscus-seam: #ddf1ff44;
+  --meniscus-rim-top: #ffffff63; --meniscus-rim-side: #ffffff18; --meniscus-rim-bottom: #ffffff26;
   --meniscus-pane: color-mix(in srgb, var(--meniscus-surface) var(--meniscus-fill), transparent);
   color: #f6fbff; background: #0d182b;
 }
@@ -101,7 +102,7 @@ button:where(:not(:disabled)), summary { cursor: pointer; }
 .specimen-switch, .specimen-exposure {
   display: flex; align-items: center; padding: 12px 16px; min-height: 68px; gap: 11px; width: min(100%,395px);
   border-radius: 22px;
-  box-shadow: inset 0 1px var(--meniscus-edge), 0 0 0 1px var(--meniscus-seam), 0 8px 23px #061b3446;
+  box-shadow: inset 0 0 0 .75px var(--meniscus-rim-side), inset 0 1px 1px -.5px var(--meniscus-rim-top), 0 6px 18px #061b3429;
 }
 .specimen-exposure > svg { flex: none; }
 .specimen-level { flex: 1; min-inline-size: 3rem; }
@@ -117,7 +118,7 @@ button:where(:not(:disabled)), summary { cursor: pointer; }
 .specimen-tabs > [role="tabpanel"] { font-size: .79rem; margin: 9px auto 0; }
 .specimen-menu {
   width: 44px; height: 44px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
-  box-shadow: inset 0 1px var(--meniscus-edge), 0 0 0 1px var(--meniscus-seam);
+  box-shadow: inset 0 0 0 .75px var(--meniscus-rim-side), inset 0 1px 1px -.5px var(--meniscus-rim-top);
 }
 .specimen-menu:hover { color: #fff; }
 .specimen-popover { color: #f6fbff; --meniscus-ink-color: #f6fbff; text-shadow: 0 1px 3px #0b1c32, 0 0 6px #0b1c32; }
@@ -172,8 +173,9 @@ button:where(:not(:disabled)), summary { cursor: pointer; }
 }
 .optical-demo:has(.specimen-menu) {
   background:
-    repeating-linear-gradient(105deg,#bae4ff3d 0 2px,transparent 2px 22px),
-    radial-gradient(ellipse at 46% 35%,#305d89,#1a375d 53%,#0b1c32);
+    radial-gradient(ellipse 125% 66% at 76% 110%, #273d63 79%, #405477 79.4%, transparent 80%),
+    radial-gradient(ellipse 103% 60% at 25% 85%, #2e456b 71%, #506787 71.5%, transparent 72%),
+    radial-gradient(ellipse at 44% 10%, #273650, #172136 70%);
 }
 .refractive-stage {
   background:
