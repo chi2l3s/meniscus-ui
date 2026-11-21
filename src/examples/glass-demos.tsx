@@ -62,16 +62,18 @@ export function TabsDemo({ compact = false, value, onValueChange }: { compact?: 
   </Tabs>
 }
 
-export function MenuDemo({ align = "center", open, onOpenChange, automatic, onInteract }: {
+export function MenuDemo({ align = "center", open, onOpenChange, automatic, onInteract, landing = false }: {
   align?: "center" | "end"
   open?: boolean
   onOpenChange?: (open: boolean) => void
   automatic?: () => boolean
   onInteract?: () => void
+  landing?: boolean
 }) {
   const [layout, setLayout] = useState("comfortable")
   const [spacing, setSpacing] = useState("standard")
   const glass = useGlassSurface<HTMLButtonElement>(undefined,.7)
+  const menuClass = landing ? "specimen-popover specimen-landing-popover" : "specimen-popover"
   // The dropdown forwards the Menu autofocus event even though it is absent from its public props.
   const demoFocus = automatic ? {
     onOpenAutoFocus: (event: Event) => { if (automatic()) event.preventDefault() },
@@ -79,7 +81,7 @@ export function MenuDemo({ align = "center", open, onOpenChange, automatic, onIn
   } : undefined
   return <DropdownMenu modal={false} open={open} onOpenChange={onOpenChange}>
     <DropdownMenuTrigger className="specimen-menu" data-meniscus-optical ref={glass} aria-label="Display" title="Display options"><Ellipsis size={20}/></DropdownMenuTrigger>
-    <DropdownMenuContent sideOffset={13} align={align} className="specimen-popover w-56" aria-label="Display settings"
+    <DropdownMenuContent sideOffset={13} align={align} className={menuClass + " w-56"} aria-label="Display settings"
       {...demoFocus}
       onPointerDownCapture={onInteract} onKeyDownCapture={onInteract}>
       <DropdownMenuLabel>Density</DropdownMenuLabel>
@@ -92,7 +94,7 @@ export function MenuDemo({ align = "center", open, onOpenChange, automatic, onIn
       <DropdownMenuSeparator />
       <DropdownMenuSub>
         <DropdownMenuSubTrigger>Spacing</DropdownMenuSubTrigger>
-        <DropdownMenuSubContent className="specimen-popover min-w-36">
+        <DropdownMenuSubContent className={menuClass + " min-w-36"}>
           <DropdownMenuRadioGroup value={spacing} onValueChange={setSpacing}>
             <DropdownMenuRadioItem value="standard">Standard</DropdownMenuRadioItem>
             <DropdownMenuRadioItem value="generous">Generous</DropdownMenuRadioItem>

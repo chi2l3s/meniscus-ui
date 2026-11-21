@@ -7,6 +7,8 @@ import catalog from "./catalog.json"
 import { MenuDemo, SwitchDemo, TabsDemo } from "@/examples/glass-demos"
 import { Appearance, useAppearance } from "./appearance"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import { NavigationMenu, NavigationMenuItem, NavigationMenuLink, NavigationMenuList } from "@/components/ui/navigation-menu"
+import { useGlassSurface } from "@/lib/use-glass-surface"
 
 const repository = "https://github.com/chi2l3s/meniscus-ui"
 const ShapeGrid = React.lazy(() => import("@/examples/react-bits/ShapeGrid"))
@@ -228,11 +230,23 @@ function ComponentPage({ name }: { name: string }) {
 export function App() {
   const route = useRoute()
   const dialog = React.useRef<HTMLDialogElement>(null)
+  const documentationNav = React.useRef<HTMLElement>(null)
+  const dockSurface = useGlassSurface<HTMLElement>(undefined, 1.2)
   const [navigation,setNavigation] = React.useState(false)
   const [settings,setSettings] = React.useState(false)
   const appearance = useAppearance()
   const current = route.startsWith("components/") ? route.split("/")[1] : ""
   const home = route !== "installation" && route !== "components" && !current
+  React.useLayoutEffect(() => {
+    const sidebar = documentationNav.current
+    const selected = sidebar?.querySelector('.component-index [aria-current="page"]')
+    if (!sidebar || !selected || !matchMedia("(min-width: 741px)").matches) return
+    const visible = sidebar.getBoundingClientRect()
+    const item = selected.getBoundingClientRect()
+    if (item.top < visible.top + 16 || item.bottom > visible.bottom - 16) {
+      sidebar.scrollTop += item.top - visible.top - (visible.height - item.height) / 2
+    }
+  }, [current])
   React.useEffect(() => {
     const open = (e:KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase()==="k") {
@@ -250,13 +264,15 @@ export function App() {
       main?.focus()
       main?.scrollIntoView()
     }}>Skip to content</a>
-    <header className="topbar" data-landing={home || undefined}>
+    <header ref={dockSurface} className="topbar" data-landing={home || undefined}>
       <a className="brand" href="#overview"><Logo/>Meniscus <span>UI</span></a>
-      <nav className="top-nav" aria-label="Primary">
-        <a href="#overview" aria-current={!route||route==="overview"?"page":undefined}>Overview</a>
-        <a href="#components" aria-current={route.startsWith("components")?"page":undefined}>Components</a>
-        <a href="#installation" aria-current={route==="installation"?"page":undefined}>Docs</a>
-      </nav>
+      <NavigationMenu className="top-nav" aria-label="Primary" viewport={false}>
+        <NavigationMenuList>
+          <NavigationMenuItem><NavigationMenuLink href="#overview" active={home}>Overview</NavigationMenuLink></NavigationMenuItem>
+          <NavigationMenuItem><NavigationMenuLink href="#components" active={route.startsWith("components")}>Components</NavigationMenuLink></NavigationMenuItem>
+          <NavigationMenuItem><NavigationMenuLink href="#installation" active={route === "installation"}>Docs</NavigationMenuLink></NavigationMenuItem>
+        </NavigationMenuList>
+      </NavigationMenu>
       <div className="top-actions">
         <button className="icon-button global-search" onClick={()=>dialog.current?.showModal()} aria-label="Search components"><Search size={18}/></button>
         <a className="icon-button repo-link" href={repository} aria-label="GitHub repository"><Github size={18}/></a>
@@ -266,7 +282,7 @@ export function App() {
       {settings && <Appearance {...appearance} close={()=>setSettings(false)}/>}
     </header>
     <div className={home ? "landing-layout" : "site-layout"}>
-      {!home && <aside id="site-navigation" className={"site-sidebar"+(navigation?" visible":"")}>
+      {!home && <aside ref={documentationNav} id="site-navigation" className={"site-sidebar"+(navigation?" visible":"")}>
         <button className="search-launch" onClick={()=>dialog.current?.showModal()}><Search size={16}/><span>Search components</span><kbd>Ctrl K</kbd></button>
         <nav aria-label="Documentation" onClick={event => {
           if (event.target instanceof Element && event.target.closest("a")) setNavigation(false)
@@ -287,9 +303,41 @@ export function App() {
             <Landing motion={appearance.settings.motion} reduction={appearance.settings.reduction}/>
           </React.Suspense>
         )}
-        <footer className="site-footer"><a href="#overview">Meniscus UI</a><span>Built for shadcn/ui</span></footer>
+        {home ? <LandingFooter/> : <footer className="site-footer"><a href="#overview">Meniscus UI</a><span>Built for shadcn/ui</span></footer>}
       </main>
     </div>
     <SearchDialog dialog={dialog}/>
   </>
+}
+
+function LandingFooter() {
+  return <footer className="landing-footer">
+    <div className="landing-footer-main">
+      <div className="landing-footer-brand">
+        <a className="brand" href="#overview"><Logo/>Meniscus <span>UI</span></a>
+        <p>A Liquid Glass component registry for React and shadcn.</p>
+      </div>
+      <nav aria-label="Getting started">
+        <h2>Documentation</h2>
+        <a href="#installation">Installation</a>
+        <a href="#components">Component catalog</a>
+      </nav>
+      <nav aria-label="Featured components">
+        <h2>Components</h2>
+        <a href="#components/tabs">Dock Tabs</a>
+        <a href="#components/dropdown-menu">Dropdown Menu</a>
+        <a href="#components/toast">Toast</a>
+      </nav>
+      <nav aria-label="Project links">
+        <h2>Project</h2>
+        <a href={repository}>Source on GitHub <ArrowUpRight size={13}/></a>
+        <a href="https://ui.shadcn.com/">shadcn/ui <ArrowUpRight size={13}/></a>
+      </nav>
+    </div>
+    <div className="landing-footer-end"><span>Meniscus UI</span><a href="#overview" onClick={event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+      event.preventDefault()
+      window.scrollTo(0, 0)
+    }}>Back to top ↑</a></div>
+  </footer>
 }

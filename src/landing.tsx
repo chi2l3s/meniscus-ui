@@ -26,10 +26,30 @@ export default function Landing({ motion, reduction }: { motion: number; reducti
       gsap.ticker.add(frame)
       const context = gsap.context(() => {
         gsap.from("[data-hero-in]", { opacity: 0, y: 22, duration: .65, stagger: .09, ease: "power3.out", clearProps: "opacity,transform" })
+        gsap.to("[data-hero-mark]", {
+          yPercent: 19, rotate: -7, scale: .92, ease: "none",
+          scrollTrigger: { trigger: ".landing-hero", start: "top top", end: "bottom top", scrub: .8 },
+        })
+        gsap.from("[data-playground-frame]", {
+          y: 46, scale: .91, ease: "none",
+          scrollTrigger: { trigger: ".landing-playground", start: "top 90%", end: "top 28%", scrub: .75 },
+        })
         gsap.utils.toArray<HTMLElement>("[data-slide]").forEach(section => {
           gsap.from(section, {
-            opacity: 0, y: 52, scale: .975, ease: "none",
-            scrollTrigger: { trigger: section, start: "top 97%", end: "top 68%", scrub: .55 },
+            opacity: 0, y: 63, scale: .955, ease: "none",
+            scrollTrigger: { trigger: section, start: "top 98%", end: "top 66%", scrub: .65 },
+          })
+        })
+        gsap.utils.toArray<HTMLElement>(".landing-scene").forEach((scene, index) => {
+          gsap.fromTo(scene.querySelector("[data-scene-art]"),
+            { x: index % 2 === 0 ? -44 : 44, y: 45, rotate: index === 1 ? -12 : 8 },
+            {
+              x: 0, y: -30, rotate: 0, ease: "none",
+              scrollTrigger: { trigger: scene, start: "top bottom", end: "bottom 25%", scrub: .75 },
+            })
+          gsap.from(scene.querySelector(".landing-scene-copy"), {
+            y: 35, opacity: 0, ease: "none",
+            scrollTrigger: { trigger: scene, start: "top 96%", end: "top 55%", scrub: .5 },
           })
         })
       }, root)
@@ -45,16 +65,15 @@ export default function Landing({ motion, reduction }: { motion: number; reducti
   return <div className="landing" ref={root}>
     <section className="landing-hero">
       <div className="landing-hero-copy">
-        <span className="landing-index" data-hero-in>Meniscus UI <span>·</span> shadcn registry</span>
         <h1 data-hero-in>Liquid Glass<br/><em>for the web.</em></h1>
-        <p data-hero-in>Refractive surfaces and touch-responsive components for React. Bring the material into your own interface.</p>
+        <p data-hero-in>Touch-responsive components and refractive glass surfaces for your React app.</p>
         <div className="intro-actions" data-hero-in>
           <a className="catalog-primary" href="#components">Explore components <ArrowRight size={18}/></a>
           <a className="catalog-secondary" href="#installation">Read the docs <ArrowUpRight size={16}/></a>
         </div>
       </div>
       <div className="landing-mark-stage" data-hero-in aria-hidden="true">
-        <img src={import.meta.env.BASE_URL + "meniscus-mark.webp"} width="880" height="536" alt=""/>
+        <img data-hero-mark src={import.meta.env.BASE_URL + "meniscus-mark.webp"} width="880" height="536" alt=""/>
       </div>
     </section>
 
@@ -63,17 +82,27 @@ export default function Landing({ motion, reduction }: { motion: number; reducti
         <h2 id="landing-preview">Glass you can touch.</h2>
         <p>Drag the dock, hold a switch or open the menu. Every control here runs live.</p>
       </div>
-      <div data-slide><HeroStage motion={motion} reduction={reduction}/></div>
+      <div data-playground-frame><HeroStage motion={motion} reduction={reduction}/></div>
     </section>
 
-    <section className="landing-showcases" aria-label="Explore the components">
-      {showcases.map(({ path, icon: Icon, title, description }) => (
-        <a key={path} className="landing-slide" href={"#components/" + path} data-slide>
-          <span className="landing-slide-mark"><Icon size={29}/></span>
-          <span className="landing-slide-copy"><strong>{title}</strong><span>{description}</span></span>
-          <ArrowUpRight size={23}/>
-        </a>
-      ))}
+    <section className="landing-showcases" aria-labelledby="landing-scenes">
+      <div className="landing-showcase-heading" data-slide>
+        <h2 id="landing-scenes">One material.<br/>Three ways to use it.</h2>
+        <a href="#components" className="landing-text-link">Browse the library <ArrowRight size={18}/></a>
+      </div>
+      <div className="landing-scenes">
+        {showcases.map(({ path, icon: Icon, title, description }) => (
+          <article className="landing-scene" key={path} data-scene={path}>
+            <div className="landing-scene-visual" aria-hidden="true">
+              <div className="landing-scene-art" data-scene-art><span/><span/><span/><Icon size={54}/></div>
+            </div>
+            <div className="landing-scene-copy">
+              <h3>{title}</h3><p>{description}</p>
+              <a className="landing-text-link" href={"#components/" + path}>Open example <ArrowUpRight size={17}/></a>
+            </div>
+          </article>
+        ))}
+      </div>
     </section>
     <section className="landing-install" data-slide>
       <h2>Start building.</h2>

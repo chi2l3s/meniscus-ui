@@ -127,7 +127,7 @@ export function HeroStage({ motion, reduction }: { motion: number; reduction: st
       onPointerDownCapture={() => { menu.current.automatic = false }}>
       <div className="optical-field" aria-hidden><i/><i/><i/><i/></div>
       <div className="stage-tools">
-        <MenuDemo align="end" open={menuOpen} automatic={() => menu.current.automatic}
+        <MenuDemo landing align="end" open={menuOpen} automatic={() => menu.current.automatic}
           onInteract={() => { menu.current.automatic = false }} onOpenChange={setOpen}/>
       </div>
       <div className="stage-contents">

@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect, useId } from "react"
 import {
   Example,
   ExampleWrapper,
@@ -10,11 +11,51 @@ import { toast } from "@/components/ui/toast"
 export default function ToastExample() {
   return (
     <ExampleWrapper>
+      <ToastSizes />
+      <ToastBurst />
       <ToastBasic />
       <ToastWithAction />
       <ToastPromise />
     </ExampleWrapper>
   )
+}
+
+const sizes = {
+  small: { title: "Saved" },
+  medium: { title: "Changes synced", description: "Your latest changes are available on all devices." },
+  large: {
+    title: "Your workspace is ready",
+    description: "The component registry, theme and last three projects have been restored. You can keep working while the remaining previews update in the background.",
+  },
+}
+
+function ToastSizes() {
+  const id = useId()
+  useEffect(() => () => { toast.close(id) }, [id])
+
+  function show(islandSize: keyof typeof sizes) {
+    toast.add({ id, timeout: 0, data: { islandSize }, description: undefined, ...sizes[islandSize] })
+  }
+
+  return <Example title="Resize the same island">
+    <div className="flex flex-wrap gap-2">
+      <Button variant="outline" onClick={() => show("small")}>Small</Button>
+      <Button variant="outline" onClick={() => show("medium")}>Medium</Button>
+      <Button variant="outline" onClick={() => show("large")}>Large</Button>
+    </div>
+  </Example>
+}
+
+function ToastBurst() {
+  function show() {
+    toast.add({ title: "1 of 3 · Saved", data: { islandSize: "small" } })
+    toast.add({ title: "2 of 3 · Synced", description: "The other device now has your changes." })
+    toast.add({ title: "3 of 3 · Backup complete", description: "A new backup of your workspace is ready.", data: { islandSize: "large" } })
+  }
+
+  return <Example title="Notification queue">
+    <Button variant="outline" className="w-fit" onClick={show}>Send three at once</Button>
+  </Example>
 }
 
 function ToastBasic() {

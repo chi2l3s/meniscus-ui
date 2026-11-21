@@ -235,11 +235,34 @@ function ToastList() {
   ))
 }
 
-function ToastIsland() {
-  const { toasts } = ToastPrimitive.useToastManager()
-  const current = toasts.find(item => item.transitionStatus !== "ending")
+function ToastIsland({ timeout }: { timeout: number }) {
+  const { toasts, update } = ToastPrimitive.useToastManager()
+  const active = toasts.filter(item => item.transitionStatus !== "ending")
+  const current = active.at(-1)
+  const currentId = current?.id
+  const waiting = Math.max(0, active.length - 1)
+  const deferredTimeouts = React.useRef(new Map<string, number>())
   const content = React.useRef<HTMLDivElement>(null)
+  const surface = useGlassSurface<HTMLDivElement>(undefined, 1.25)
   const [size, setSize] = React.useState({ width: 48, height: 20 })
+
+  React.useLayoutEffect(() => {
+    const deferred = deferredTimeouts.current
+    for (const id of deferred.keys()) {
+      if (!active.some(item => item.id === id)) deferred.delete(id)
+    }
+    for (const item of active) {
+      if (item.id === currentId) {
+        const duration = deferred.get(item.id) ?? item.timeout ?? timeout
+        deferred.delete(item.id)
+        if (item.timeout !== duration) update(item.id, { timeout: duration })
+      } else if (item.timeout) {
+        // Base UI starts explicit timeouts on add. Hold this one until the toast is visible.
+        deferred.set(item.id, item.timeout)
+        update(item.id, { timeout: 0 })
+      }
+    }
+  }, [active, currentId, timeout, update])
 
   React.useLayoutEffect(() => {
     const element = content.current
@@ -253,22 +276,28 @@ function ToastIsland() {
     observer.observe(element)
     measure()
     return () => observer.disconnect()
-  }, [current?.id])
+  }, [currentId])
 
   return <ToastViewport className="meniscus-island-viewport">
-    <div data-slot="toast-island" data-open={Boolean(current)}
+    <div ref={surface} data-slot="toast-island" data-open={Boolean(current)}
       style={{ inlineSize: current ? size.width : 48, blockSize: current ? size.height : 20 }}>
-      {toasts.map(item => (
-        <Toast key={item.id} toast={item} data-current={item.id === current?.id}
-          inert={item.id !== current?.id}>
-          <ToastContent ref={item.id === current?.id ? content : undefined}>
+      {toasts.map(item => {
+        const visible = item.id === currentId
+        const variant = item.data?.islandSize
+        return <ToastPrimitive.Root key={item.id} toast={item} data-slot="toast" data-current={visible}
+          data-island-size={variant === "small" || variant === "large" ? variant : "medium"}
+          inert={!visible}>
+          <ToastContent ref={visible ? content : undefined}>
             <ToastIcon type={item.type}/>
-            <div className="meniscus-island-copy"><ToastTitle/><ToastDescription/></div>
+            <div className="meniscus-island-copy">
+              <ToastTitle/><ToastDescription/>
+              {visible && waiting > 0 && <span className="meniscus-island-count" role="status">{waiting} waiting</span>}
+            </div>
             {item.actionProps && <ToastAction/>}
-            <ToastClose/>
+            <ToastClose aria-label={visible && waiting > 0 ? "Dismiss and show next notification" : "Close toast"}/>
           </ToastContent>
-        </Toast>
-      ))}
+        </ToastPrimitive.Root>
+      })}
     </div>
   </ToastViewport>
 }
@@ -277,13 +306,17 @@ function Toaster({
   children,
   toastManager = toast,
   placement = "island",
+  timeout = 5000,
+  limit,
   ...props
 }: ToastPrimitive.Provider.Props & { placement?: "island" | "bottom" }) {
   return (
-    <ToastProvider toastManager={toastManager} {...props}>
+    <ToastProvider toastManager={toastManager} {...props}
+      timeout={placement === "island" ? 0 : timeout}
+      limit={placement === "island" ? Infinity : limit}>
       {children}
       <ToastPortal>
-        {placement === "island" ? <ToastIsland/> : <ToastViewport><ToastList/></ToastViewport>}
+        {placement === "island" ? <ToastIsland timeout={timeout}/> : <ToastViewport><ToastList/></ToastViewport>}
       </ToastPortal>
     </ToastProvider>
   )

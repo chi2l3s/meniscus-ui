@@ -141,7 +141,11 @@ function ComboboxContent({
   )
 }
 
-function ComboboxList({ className, ...props }: ComboboxPrimitive.List.Props) {
+function ComboboxList({ className, children, ...props }: ComboboxPrimitive.List.Props) {
+  // The scroll viewport wraps its children. Resolve Base UI's item template first.
+  const items = typeof children === "function"
+    ? <ComboboxPrimitive.Collection>{children}</ComboboxPrimitive.Collection>
+    : children
   return (
     <ScrollArea viewportAsChild>
       <ComboboxPrimitive.List
@@ -151,7 +155,9 @@ function ComboboxList({ className, ...props }: ComboboxPrimitive.List.Props) {
           className
         )}
         {...props}
-      />
+      >
+        {items}
+      </ComboboxPrimitive.List>
     </ScrollArea>
   )
 }
