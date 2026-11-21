@@ -1,6 +1,7 @@
 "use client"
 
 import { useGlassSurface } from "@/lib/use-glass-surface"
+import { motionFactor } from "@/lib/glass-motion"
 import * as React from "react"
 import { Toast as ToastPrimitive } from "@base-ui/react/toast"
 import { cn } from "cn"
@@ -10,6 +11,8 @@ import { Spinner } from "@/components/ui/spinner"
 import { IconPlaceholder } from "@/lib/icon"
 
 const toast = ToastPrimitive.createToastManager()
+const islandDuration = 280
+type IslandRowPosition = { top: number; width: number }
 
 function ToastProvider({ ...props }: ToastPrimitive.Provider.Props) {
   return <ToastPrimitive.Provider {...props} />
@@ -237,47 +240,113 @@ function ToastList() {
 
 function ToastIsland() {
   const { toasts } = ToastPrimitive.useToastManager()
-  const open = toasts.some(item => item.transitionStatus !== "ending")
+  const activeCount = toasts.filter(item => item.transitionStatus !== "ending").length
+  const open = activeCount > 0
+  const grouped = activeCount > 1
+  const island = React.useRef<HTMLDivElement>(null)
   const content = React.useRef<HTMLDivElement>(null)
-  const surface = useGlassSurface<HTMLDivElement>(undefined, 1.25)
-  const [size, setSize] = React.useState({ width: 48, height: 20 })
+  const surface = useGlassSurface(island, 1.25)
+  const positions = React.useRef(new Map<HTMLElement, IslandRowPosition>())
+
+  const layout = React.useCallback(() => {
+    const shell = island.current
+    const list = content.current
+    if (!shell || !list) return
+    const next = new Map<HTMLElement, IslandRowPosition>()
+    const previous = positions.current
+    const duration = islandDuration * motionFactor(shell)
+    const easing = getComputedStyle(shell).getPropertyValue("--island-ease").trim() || "ease-out"
+
+    // Closing rows leave the layout immediately and keep their last position
+    // while Base UI finishes the exit.
+    for (const row of list.children) {
+      if (!(row instanceof HTMLElement)) continue
+      const old = previous.get(row)
+      const ending = row.hasAttribute("data-ending")
+      if (!ending) row.dataset.layout = list.dataset.grouped === "true" ? "grouped" : "single"
+      if (ending && old) {
+        const offset = displayedRowOffset(row)
+        row.getAnimations().forEach(animation => animation.cancel())
+        row.style.setProperty("--island-exit-top", `${old.top + offset}px`)
+        row.style.setProperty("--island-exit-width", `${old.width}px`)
+      }
+    }
+
+    let bottom = 0
+    for (const row of list.children) {
+      if (!(row instanceof HTMLElement) || row.hasAttribute("data-ending")) continue
+      const top = row.offsetTop
+      bottom = Math.max(bottom, top + row.offsetHeight)
+      const old = previous.get(row)
+      next.set(row, { top, width: row.offsetWidth })
+      if (!old || (old.top === top && duration)) continue
+      const offset = old.top + displayedRowOffset(row) - top
+      row.getAnimations().forEach(animation => animation.cancel())
+      if (duration && Math.abs(offset) > .5) {
+        row.animate(
+          [{ transform: `translateY(${offset}px)` }, { transform: "none" }],
+          { duration, easing, fill: "backwards" },
+        )
+      }
+    }
+    positions.current = next
+    shell.toggleAttribute("data-scrollable", bottom > list.clientHeight)
+
+    if (shell.dataset.open === "true") {
+      const { width, height } = list.getBoundingClientRect()
+      shell.style.inlineSize = `${width}px`
+      shell.style.blockSize = `${height}px`
+    } else {
+      shell.style.removeProperty("inline-size")
+      shell.style.removeProperty("block-size")
+    }
+  }, [])
 
   React.useLayoutEffect(() => {
-    const element = content.current
-    if (!element || !open) return
-    const measure = () => {
-      const { width, height } = element.getBoundingClientRect()
-      setSize(previous => previous.width === width && previous.height === height ? previous : { width, height })
-    }
-    const observer = new ResizeObserver(measure)
-    observer.observe(element)
-    measure()
+    layout()
+  }, [layout, toasts])
+
+  React.useLayoutEffect(() => {
+    const list = content.current
+    if (!list || !open) return
+    const observer = new ResizeObserver(layout)
+    observer.observe(list)
     return () => observer.disconnect()
-  }, [open])
+  }, [layout, open])
 
   return <ToastViewport className="meniscus-island-viewport">
-    <div ref={surface} data-slot="toast-island" data-open={open} data-grouped={toasts.length > 1}
-      style={{ inlineSize: open ? size.width : 48, blockSize: open ? size.height : 20 }}>
-      <div ref={content} className="meniscus-island-messages">
-        {toasts.map(item => {
-          const variant = item.data?.islandSize
-          return <ToastPrimitive.Root key={item.id} toast={item} data-slot="toast"
-            data-island-size={variant === "small" || variant === "large" ? variant : "medium"}
-            swipeDirection={["left", "right"]}
-            inert={item.transitionStatus === "ending"}>
-            <ToastContent>
-              <ToastIcon type={item.type}/>
-              <div className="meniscus-island-copy">
-                <ToastTitle/><ToastDescription/>
-              </div>
-              {item.actionProps && <ToastAction/>}
-              <ToastClose/>
-            </ToastContent>
-          </ToastPrimitive.Root>
-        })}
+    <div ref={surface} data-slot="toast-island" data-open={open}
+      style={{ "--island-duration": `${islandDuration}ms` } as React.CSSProperties}>
+      <div className="meniscus-island-scroll">
+        <div ref={content} className="meniscus-island-messages" data-grouped={grouped}>
+          {toasts.map(item => {
+            const variant = item.data?.islandSize
+            const ending = item.transitionStatus === "ending"
+            return <div key={item.id} className="meniscus-island-row" data-ending={ending || undefined}>
+              <ToastPrimitive.Root toast={item} data-slot="toast"
+                data-island-size={variant === "small" || variant === "large" ? variant : "medium"}
+                swipeDirection={["left", "right"]}
+                inert={ending}>
+                <ToastContent>
+                  <ToastIcon type={item.type}/>
+                  <div className="meniscus-island-copy">
+                    <ToastTitle/><ToastDescription/>
+                  </div>
+                  {item.actionProps && <ToastAction/>}
+                  <ToastClose/>
+                </ToastContent>
+              </ToastPrimitive.Root>
+            </div>
+          })}
+        </div>
       </div>
     </div>
   </ToastViewport>
+}
+
+function displayedRowOffset(row: HTMLElement) {
+  const { transform } = getComputedStyle(row)
+  return transform === "none" ? 0 : new DOMMatrixReadOnly(transform).m42
 }
 
 function Toaster({

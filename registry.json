@@ -1878,8 +1878,12 @@
         },
         "[data-slot=\"toast-island\"]": {
           "--island-max-width": "min(39rem, calc(100vw - 1.5rem))",
+          "--island-morph-time": "calc(var(--island-duration, 280ms) * var(--meniscus-motion))",
+          "--island-ease": "var(--meniscus-sheet-ease)",
           "position": "relative",
           "pointer-events": "auto",
+          "inline-size": "48px",
+          "block-size": "20px",
           "max-inline-size": "var(--island-max-width)",
           "overflow": "clip",
           "border-radius": "1.75rem",
@@ -1888,29 +1892,47 @@
           "backdrop-filter": "var(--meniscus-refraction, blur(0px)) blur(calc(13px * var(--meniscus-glass))) saturate(1.16)",
           "box-shadow": "inset 0 1px 1.5px var(--meniscus-rim-top), inset 0 0 0 .75px var(--meniscus-rim-side),\r\n    inset 0 -1px 1px -.5px var(--meniscus-rim-bottom), 0 12px 34px #07152733",
           "opacity": "1",
-          "transition": "inline-size calc(320ms * var(--meniscus-motion)) var(--meniscus-ease),\r\n    block-size calc(285ms * var(--meniscus-motion)) var(--meniscus-ease),\r\n    border-radius calc(285ms * var(--meniscus-motion)) var(--meniscus-ease),\r\n    opacity calc(185ms * var(--meniscus-motion)) ease"
+          "transition": "inline-size var(--island-morph-time) var(--island-ease),\r\n    block-size var(--island-morph-time) var(--island-ease),\r\n    border-radius var(--island-morph-time) var(--island-ease),\r\n    opacity var(--island-morph-time) ease"
         },
         "[data-slot=\"toast-island\"][data-open=\"false\"]": {
           "opacity": "0",
           "pointer-events": "none",
           "border-radius": "2rem"
         },
-        ".meniscus-island-messages": {
+        ".meniscus-island-scroll": {
           "position": "absolute",
-          "inset": "0 auto auto 50%",
-          "translate": "-50% 0",
-          "display": "grid",
-          "inline-size": "max-content",
-          "max-inline-size": "var(--island-max-width)",
-          "max-block-size": "min(27rem, 55dvh)",
-          "overflow-y": "auto",
-          "overflow-x": "hidden",
+          "inset": "0",
+          "overflow": "hidden auto",
+          "overflow-anchor": "none",
           "overscroll-behavior": "contain",
-          "scrollbar-width": "thin",
+          "scrollbar-width": "none",
           "scrollbar-color": "color-mix(in srgb, var(--meniscus-ink-color) 28%, transparent) transparent"
         },
-        "[data-slot=\"toast-island\"][data-grouped=\"true\"] .meniscus-island-messages": {
+        "[data-slot=\"toast-island\"][data-scrollable] .meniscus-island-scroll": {
+          "scrollbar-width": "thin"
+        },
+        ".meniscus-island-messages": {
+          "position": "relative",
+          "left": "50%",
+          "translate": "-50% 0",
+          "inline-size": "max-content",
+          "max-inline-size": "var(--island-max-width)",
+          "max-block-size": "min(27rem, 55dvh)"
+        },
+        ".meniscus-island-messages[data-grouped=\"true\"]": {
           "inline-size": "min(27rem, var(--island-max-width))"
+        },
+        ".meniscus-island-row": {
+          "position": "relative"
+        },
+        ".meniscus-island-row[data-ending]": {
+          "position": "absolute",
+          "z-index": "1",
+          "top": "var(--island-exit-top, 0px)",
+          "left": "50%",
+          "translate": "-50% 0",
+          "inline-size": "var(--island-exit-width, 100%)",
+          "pointer-events": "none"
         },
         "[data-slot=\"toast-island\"] [data-slot=\"toast\"]": {
           "position": "relative",
@@ -1926,12 +1948,15 @@
           "outline": "none",
           "backdrop-filter": "none",
           "opacity": "1",
-          "transition": "opacity calc(150ms * var(--meniscus-motion)) var(--meniscus-ease),\r\n    transform calc(185ms * var(--meniscus-motion)) var(--meniscus-ease)"
+          "transition": "opacity calc(185ms * var(--meniscus-motion)) ease,\r\n    translate calc(220ms * var(--meniscus-motion)) var(--meniscus-ease),\r\n    scale calc(220ms * var(--meniscus-motion)) var(--meniscus-ease),\r\n    transform calc(185ms * var(--meniscus-motion)) var(--meniscus-ease)"
         },
-        "[data-slot=\"toast-island\"][data-grouped=\"true\"] [data-slot=\"toast\"]": {
+        "[data-slot=\"toast-island\"] :is([data-layout=\"grouped\"], [data-ending]) > [data-slot=\"toast\"]": {
           "inline-size": "100%"
         },
-        "[data-slot=\"toast-island\"][data-grouped=\"true\"] [data-slot=\"toast\"]:not(:last-child)::after": {
+        "[data-slot=\"toast-island\"] [data-ending] > [data-slot=\"toast\"]": {
+          "max-inline-size": "none"
+        },
+        "[data-slot=\"toast-island\"] [data-layout=\"grouped\"]:has(~ .meniscus-island-row:not([data-ending])) > [data-slot=\"toast\"]::after": {
           "content": "\"\"",
           "position": "absolute",
           "inset": "auto 1rem 0",
@@ -1939,16 +1964,24 @@
           "background": "var(--meniscus-rim-side)",
           "pointer-events": "none"
         },
-        "[data-slot=\"toast-island\"][data-grouped=\"false\"] [data-island-size=\"small\"]": {
+        "[data-slot=\"toast-island\"] [data-layout=\"single\"]:not([data-ending]) > [data-island-size=\"small\"]": {
           "max-inline-size": "min(16rem, var(--island-max-width))"
         },
-        "[data-slot=\"toast-island\"][data-grouped=\"false\"] [data-island-size=\"large\"]": {
+        "[data-slot=\"toast-island\"] [data-layout=\"single\"]:not([data-ending]) > [data-island-size=\"large\"]": {
           "inline-size": "var(--island-max-width)",
           "max-inline-size": "var(--island-max-width)"
         },
         "[data-slot=\"toast-island\"] [data-slot=\"toast\"]:is([data-starting-style], [data-ending-style])": {
           "pointer-events": "none",
-          "opacity": "0"
+          "opacity": "0",
+          "translate": "0 -6px",
+          "scale": ".98"
+        },
+        "[data-slot=\"toast-island\"] [data-ending-style][data-swipe-direction=\"left\"]": {
+          "translate": "-2rem 0"
+        },
+        "[data-slot=\"toast-island\"] [data-ending-style][data-swipe-direction=\"right\"]": {
+          "translate": "2rem 0"
         },
         "[data-slot=\"toast-island\"] [data-slot=\"toast-content\"]": {
           "height": "auto",
@@ -1975,7 +2008,7 @@
           "font-size": ".99rem",
           "font-weight": "650"
         },
-        "[data-slot=\"toast-island\"][data-grouped=\"false\"] [data-island-size=\"large\"] [data-slot=\"toast-content\"]": {
+        "[data-slot=\"toast-island\"] [data-layout=\"single\"] [data-island-size=\"large\"] [data-slot=\"toast-content\"]": {
           "min-block-size": "min(11.5rem, calc(100dvh - 2rem))",
           "padding": "1.35rem 2.65rem 1.3rem 1.35rem",
           "position": "relative",
@@ -1983,19 +2016,19 @@
           "align-content": "center",
           "justify-content": "space-between"
         },
-        "[data-slot=\"toast-island\"][data-grouped=\"false\"] [data-island-size=\"large\"] .meniscus-island-copy": {
+        "[data-slot=\"toast-island\"] [data-layout=\"single\"] [data-island-size=\"large\"] .meniscus-island-copy": {
           "flex": "1 1 85%",
           "gap": ".45rem"
         },
-        "[data-slot=\"toast-island\"][data-grouped=\"false\"] [data-island-size=\"large\"] [data-slot=\"toast-title\"]": {
+        "[data-slot=\"toast-island\"] [data-layout=\"single\"] [data-island-size=\"large\"] [data-slot=\"toast-title\"]": {
           "font-size": "clamp(1.28rem, 4vw, 1.9rem)",
           "letter-spacing": "-.035em"
         },
-        "[data-slot=\"toast-island\"][data-grouped=\"false\"] [data-island-size=\"large\"] [data-slot=\"toast-description\"]": {
+        "[data-slot=\"toast-island\"] [data-layout=\"single\"] [data-island-size=\"large\"] [data-slot=\"toast-description\"]": {
           "font-size": ".96rem",
           "line-height": "1.48"
         },
-        "[data-slot=\"toast-island\"][data-grouped=\"false\"] [data-island-size=\"large\"] [data-slot=\"toast-close\"]": {
+        "[data-slot=\"toast-island\"] [data-layout=\"single\"] [data-island-size=\"large\"] [data-slot=\"toast-close\"]": {
           "position": "absolute",
           "inset": ".55rem .55rem auto auto"
         },
@@ -3007,6 +3040,7 @@
       "registryDependencies": [
         "@meniscus/button",
         "@meniscus/glass",
+        "@meniscus/glass-motion",
         "@meniscus/glass-refraction",
         "@meniscus/icon",
         "@meniscus/spinner"
