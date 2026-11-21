@@ -47,13 +47,29 @@ function ToastSizes() {
 }
 
 function ToastBurst() {
+  const batch = useId()
+  const savedId = `${batch}-saved`
+  const syncId = `${batch}-sync`
+  const backupId = `${batch}-backup`
+  useEffect(() => () => {
+    toast.close(savedId)
+    toast.close(syncId)
+    toast.close(backupId)
+  }, [savedId, syncId, backupId])
+
   function show() {
-    toast.add({ title: "1 of 3 · Saved", data: { islandSize: "small" } })
-    toast.add({ title: "2 of 3 · Synced", description: "The other device now has your changes." })
-    toast.add({ title: "3 of 3 · Backup complete", description: "A new backup of your workspace is ready.", data: { islandSize: "large" } })
+    toast.add({ id: savedId, title: "Changes saved", type: "success" })
+    toast.add({ id: syncId, title: "Sync complete", description: "Your other devices are up to date.", type: "info" })
+    toast.add({
+      id: backupId,
+      title: "Backup ready",
+      description: "A new copy of your workspace is available.",
+      type: "success",
+      actionProps: { children: "Mark read", onClick: () => toast.close(backupId) },
+    })
   }
 
-  return <Example title="Notification queue">
+  return <Example title="Grouped notifications">
     <Button variant="outline" className="w-fit" onClick={show}>Send three at once</Button>
   </Example>
 }

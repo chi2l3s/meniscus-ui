@@ -235,40 +235,17 @@ function ToastList() {
   ))
 }
 
-function ToastIsland({ timeout }: { timeout: number }) {
-  const { toasts, update } = ToastPrimitive.useToastManager()
-  const active = toasts.filter(item => item.transitionStatus !== "ending")
-  const current = active.at(-1)
-  const currentId = current?.id
-  const waiting = Math.max(0, active.length - 1)
-  const deferredTimeouts = React.useRef(new Map<string, number>())
+function ToastIsland() {
+  const { toasts } = ToastPrimitive.useToastManager()
+  const open = toasts.some(item => item.transitionStatus !== "ending")
   const content = React.useRef<HTMLDivElement>(null)
   const surface = useGlassSurface<HTMLDivElement>(undefined, 1.25)
   const [size, setSize] = React.useState({ width: 48, height: 20 })
 
   React.useLayoutEffect(() => {
-    const deferred = deferredTimeouts.current
-    for (const id of deferred.keys()) {
-      if (!active.some(item => item.id === id)) deferred.delete(id)
-    }
-    for (const item of active) {
-      if (item.id === currentId) {
-        const duration = deferred.get(item.id) ?? item.timeout ?? timeout
-        deferred.delete(item.id)
-        if (item.timeout !== duration) update(item.id, { timeout: duration })
-      } else if (item.timeout) {
-        // Base UI starts explicit timeouts on add. Hold this one until the toast is visible.
-        deferred.set(item.id, item.timeout)
-        update(item.id, { timeout: 0 })
-      }
-    }
-  }, [active, currentId, timeout, update])
-
-  React.useLayoutEffect(() => {
     const element = content.current
-    if (!element) return
-    function measure() {
-      if (!element) return
+    if (!element || !open) return
+    const measure = () => {
       const { width, height } = element.getBoundingClientRect()
       setSize(previous => previous.width === width && previous.height === height ? previous : { width, height })
     }
@@ -276,28 +253,29 @@ function ToastIsland({ timeout }: { timeout: number }) {
     observer.observe(element)
     measure()
     return () => observer.disconnect()
-  }, [currentId])
+  }, [open])
 
   return <ToastViewport className="meniscus-island-viewport">
-    <div ref={surface} data-slot="toast-island" data-open={Boolean(current)}
-      style={{ inlineSize: current ? size.width : 48, blockSize: current ? size.height : 20 }}>
-      {toasts.map(item => {
-        const visible = item.id === currentId
-        const variant = item.data?.islandSize
-        return <ToastPrimitive.Root key={item.id} toast={item} data-slot="toast" data-current={visible}
-          data-island-size={variant === "small" || variant === "large" ? variant : "medium"}
-          inert={!visible}>
-          <ToastContent ref={visible ? content : undefined}>
-            <ToastIcon type={item.type}/>
-            <div className="meniscus-island-copy">
-              <ToastTitle/><ToastDescription/>
-              {visible && waiting > 0 && <span className="meniscus-island-count" role="status">{waiting} waiting</span>}
-            </div>
-            {item.actionProps && <ToastAction/>}
-            <ToastClose aria-label={visible && waiting > 0 ? "Dismiss and show next notification" : "Close toast"}/>
-          </ToastContent>
-        </ToastPrimitive.Root>
-      })}
+    <div ref={surface} data-slot="toast-island" data-open={open} data-grouped={toasts.length > 1}
+      style={{ inlineSize: open ? size.width : 48, blockSize: open ? size.height : 20 }}>
+      <div ref={content} className="meniscus-island-messages">
+        {toasts.map(item => {
+          const variant = item.data?.islandSize
+          return <ToastPrimitive.Root key={item.id} toast={item} data-slot="toast"
+            data-island-size={variant === "small" || variant === "large" ? variant : "medium"}
+            swipeDirection={["left", "right"]}
+            inert={item.transitionStatus === "ending"}>
+            <ToastContent>
+              <ToastIcon type={item.type}/>
+              <div className="meniscus-island-copy">
+                <ToastTitle/><ToastDescription/>
+              </div>
+              {item.actionProps && <ToastAction/>}
+              <ToastClose/>
+            </ToastContent>
+          </ToastPrimitive.Root>
+        })}
+      </div>
     </div>
   </ToastViewport>
 }
@@ -312,11 +290,11 @@ function Toaster({
 }: ToastPrimitive.Provider.Props & { placement?: "island" | "bottom" }) {
   return (
     <ToastProvider toastManager={toastManager} {...props}
-      timeout={placement === "island" ? 0 : timeout}
+      timeout={timeout}
       limit={placement === "island" ? Infinity : limit}>
       {children}
       <ToastPortal>
-        {placement === "island" ? <ToastIsland timeout={timeout}/> : <ToastViewport><ToastList/></ToastViewport>}
+        {placement === "island" ? <ToastIsland/> : <ToastViewport><ToastList/></ToastViewport>}
       </ToastPortal>
     </ToastProvider>
   )
