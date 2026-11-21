@@ -99,6 +99,21 @@
   padding: 4px;
 }
 .meniscus-tabs-list[data-orientation="vertical"] { flex-direction: column; align-items: stretch }
+.meniscus-tab-dock[data-orientation="horizontal"] {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  width: min(100%, 29rem);
+}
+.meniscus-tab-dock .meniscus-tabs-trigger {
+  flex-direction: column;
+  gap: .26rem;
+  min-height: 3.25rem;
+  padding: .42rem .2rem;
+  font-size: .72rem;
+  line-height: 1.1;
+}
+.meniscus-tab-dock .meniscus-tab-lens { --meniscus-lens-blur: .7px; }
 .meniscus-tab-tray::before {
   content: "";
   position: absolute;
@@ -142,7 +157,7 @@
   border-radius: 999px;
   background: var(--meniscus-pane);
   box-shadow: inset 0 0 0 .75px var(--meniscus-rim-side), inset 0 1px 1px -.5px var(--meniscus-rim-top);
-  backdrop-filter: var(--meniscus-refraction, blur(0px)) blur(calc(var(--meniscus-material-blur, 3px) * var(--meniscus-glass)));
+  backdrop-filter: var(--meniscus-refraction, blur(0px)) blur(calc(var(--meniscus-lens-blur, var(--meniscus-material-blur, 3px)) * var(--meniscus-glass)));
 }
 .meniscus-tab-lens::after {
   content: "";
@@ -154,6 +169,9 @@
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask-composite: exclude;
   opacity: var(--meniscus-lens-rim, 0);
+}
+.meniscus-tab-dock .meniscus-tab-lens[data-meniscus-lens-lift]:not([data-meniscus-lens-lift="0.00"]) {
+  z-index: 1;
 }
 [data-slot="dropdown-menu-content"],
 [data-slot="dropdown-menu-sub-content"],

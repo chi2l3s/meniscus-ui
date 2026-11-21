@@ -30,16 +30,8 @@ export function useMenuContour(node: React.RefObject<HTMLDivElement | null>, ele
     if (!triggerBounds || !panel.width || !panel.height) return
 
     const side = element.dataset.meniscusPlacement ?? element.dataset.side ?? "bottom"
-    // A submenu stretches out from the edge of its row. The row stays
-    // visible in the parent and the new panel settles with its own rim.
-    let source = triggerBounds
-    if (submenu) {
-      source = side === "top" || side === "bottom"
-        ? new DOMRect(panel.left + panel.width / 2 - 12, side === "top" ? triggerBounds.top - 2 : triggerBounds.bottom - 12, 24, 14)
-        : new DOMRect(side === "left" ? triggerBounds.left - 2 : triggerBounds.right - 12,
-          triggerBounds.top + triggerBounds.height * .16, 14, triggerBounds.height * .68)
-    }
-    const path = menuContour(panel,source,p,side)
+    const source = submenu ? submenuOrigin(panel, triggerBounds, side) : triggerBounds
+    const path = menuContour(panel,source,p,side,0,!submenu)
     const rim = element.querySelector<SVGPathElement>("[data-meniscus-rim]")
     rim?.setAttribute("d",path)
     element.style.setProperty("--meniscus-contour", `path("${path}")`)
@@ -48,7 +40,7 @@ export function useMenuContour(node: React.RefObject<HTMLDivElement | null>, ele
     const bleed = Math.ceil(Math.max(0,panel.top-source.top,panel.left-source.left,
       source.right-panel.right,source.bottom-panel.bottom) + 24)
     element.style.setProperty("--meniscus-bleed", `-${bleed}px`)
-    const material = menuContour(panel,source,p,side,bleed)
+    const material = menuContour(panel,source,p,side,bleed,!submenu)
     element.style.setProperty("--meniscus-material-contour", `path("${material}")`)
     if (p > .015) {
       const radius = mix(Math.min(source.width, source.height) / 2, 27, Math.min(p, 1))
@@ -101,4 +93,14 @@ export function useMenuContour(node: React.RefObject<HTMLDivElement | null>, ele
       if (element.dataset.state === "closed") follow(progress,0)
     }
   },[element,progress,submenu])
+}
+
+function submenuOrigin(panel: DOMRect, trigger: DOMRect, side: string) {
+  // Start as a shallow lip against the parent, then grow directly into the panel.
+  if (side === "top" || side === "bottom") {
+    const width = panel.width * .52
+    return new DOMRect(panel.left + (panel.width - width) / 2, side === "top" ? panel.bottom - 6 : panel.top, width, 6)
+  }
+  const height = Math.min(trigger.height, panel.height) * .78
+  return new DOMRect(side === "left" ? panel.right - 6 : panel.left, panel.top + (trigger.height - height) / 2, 6, height)
 }

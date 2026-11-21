@@ -6,7 +6,7 @@ type Point = [number, number]
  * Rotate into the space where the menu opens down. The return path is one
  * clockwise outline, so the drop and the vessel share the same rim and clip.
  */
-export function menuContour(panel: DOMRect, anchor: DOMRect, progress: number, side: string, offset = 0) {
+export function menuContour(panel: DOMRect, anchor: DOMRect, progress: number, side: string, offset = 0, dropEnabled = true) {
   const toLocal = (x: number, y: number): Point => {
     switch (side) {
       case "top": return [-x,-y]
@@ -50,7 +50,7 @@ export function menuContour(panel: DOMRect, anchor: DOMRect, progress: number, s
   const circle = Math.min(drop,Math.max(0,gap*.84))
   const shoulder = circle*.56
   const joinY = anchorY+circle*.829
-  const connected = circle>.85 && spread>.85
+  const connected = dropEnabled && circle>.85 && spread>.85
   const topEdge = connected
     ? `L ${point(neckX-spread,top)}
        C ${point(neckX-spread*.42,top)} ${point(anchorX-shoulder*.42,neckY)} ${point(anchorX-shoulder,joinY)}

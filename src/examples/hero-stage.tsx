@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react"
-import { ExposureDemo, MenuDemo, SwitchDemo, TabsDemo } from "@/examples/glass-demos"
+import { dockDestinations, ExposureDemo, MenuDemo, SwitchDemo, TabsDemo } from "@/examples/glass-demos"
 import { motionFactor } from "@/lib/glass-motion"
 
 const actions = ["switch", "exposure", "tabs", "menu"] as const
-const tabs = ["grid", "list", "split"]
+const tabs = dockDestinations.map(({ id }) => id)
 
 export function HeroStage({ motion, reduction }: { motion: number; reduction: string }) {
   const stage = useRef<HTMLDivElement>(null)
@@ -12,7 +12,7 @@ export function HeroStage({ motion, reduction }: { motion: number; reduction: st
   const [on, setOn] = useState(true)
   const [exposure, setExposure] = useState(reading.current)
   const [dragging, setDragging] = useState(false)
-  const [tab, setTab] = useState("grid")
+  const [tab, setTab] = useState(tabs[0])
   const [menuOpen, setMenuOpen] = useState(false)
   const [paused, setPaused] = useState(false)
   const [hovered, setHovered] = useState(false)

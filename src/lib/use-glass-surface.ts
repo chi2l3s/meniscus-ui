@@ -24,16 +24,16 @@ export function keepInsideViewport(node: HTMLElement, stackOnCollision = false) 
     if (parent && x) {
       const top = (viewport?.offsetTop ?? 0) + 8
       const bottom = top - 16 + (viewport?.height ?? node.ownerDocument.documentElement.clientHeight)
-      const roomBelow = bottom - parent.bottom - 3
-      const roomAbove = parent.top - top - 3
+      const roomBelow = bottom - parent.bottom
+      const roomAbove = parent.top - top
       const below = panel.height <= roomBelow || roomBelow >= roomAbove
       const room = below ? roomBelow : roomAbove
       const left = Math.max(start, Math.min(parent.left, end - panel.width))
       maxHeight = `${Math.max(52, room)}px`
       x = left - panel.left
       y = below
-        ? parent.bottom + 3 - panel.top
-        : parent.top - 3 - Math.min(panel.height, Math.max(52, room)) - panel.top
+        ? parent.bottom - panel.top
+        : parent.top - Math.min(panel.height, Math.max(52, room)) - panel.top
       node.dataset.meniscusPlacement = below ? "bottom" : "top"
     } else delete node.dataset.meniscusPlacement
     node.style.setProperty("--meniscus-submenu-shift", `${Math.round(x)}px`)

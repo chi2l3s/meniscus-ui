@@ -219,7 +219,7 @@ function ComponentPage({ name }: { name: string }) {
   const Demo = example?.Component
   const syntax = (
     name === "switch" ? 'import { Switch } from "@/components/ui/switch"\n\n<Switch aria-label="Ambient mode" defaultChecked />' :
-    name === "tabs" ? 'import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"\n\n<Tabs defaultValue="grid">\n  <TabsList aria-label="Layout">\n    <TabsTrigger value="grid">Grid</TabsTrigger>\n    <TabsTrigger value="list">List</TabsTrigger>\n  </TabsList>\n  <TabsContent value="grid">Grid layout</TabsContent>\n  <TabsContent value="list">List layout</TabsContent>\n</Tabs>' :
+    name === "tabs" ? 'import { BookOpen, Moon } from "lucide-react"\nimport { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"\n\n<Tabs defaultValue="today">\n  <TabsList variant="dock" aria-label="Sleep navigation">\n    <TabsTrigger value="today"><Moon aria-hidden />Today</TabsTrigger>\n    <TabsTrigger value="journal"><BookOpen aria-hidden />Journal</TabsTrigger>\n  </TabsList>\n  <TabsContent value="today">Tonight</TabsContent>\n  <TabsContent value="journal">Sleep journal</TabsContent>\n</Tabs>' :
     'import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu"\n\n<DropdownMenu>\n  <DropdownMenuTrigger>Display</DropdownMenuTrigger>\n  <DropdownMenuContent>\n    <DropdownMenuItem>Compact</DropdownMenuItem>\n    <DropdownMenuItem>Comfortable</DropdownMenuItem>\n  </DropdownMenuContent>\n</DropdownMenu>'
   )
   const index = catalog.indexOf(item)
@@ -240,7 +240,7 @@ function ComponentPage({ name }: { name: string }) {
       <PreviewBoundary>
         <React.Suspense fallback={<p role="status">Loading example…</p>}>{Demo && <Demo/>}</React.Suspense>
       </PreviewBoundary>
-    </div> : <ExampleSource load={example?.code} snippet={syntax}/>}
+    </div> : <ExampleSource load={name === "tabs" ? undefined : example?.code} snippet={syntax}/>}
     <section className="component-install">
       <h2>Installation</h2><p>Configure <a href="#installation">the registry namespace</a>, then run the CLI.</p>
       <Code value={install(name)}/>

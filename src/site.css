@@ -116,6 +116,22 @@ button:where(:not(:disabled)), summary { cursor: pointer; }
 .specimen-symbol { display: grid; place-items: center; width: 37px; height: 37px; border-radius: 12px; background: #7ebdfb35; }
 .stage-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; width: min(100%,395px); }
 .specimen-tabs > [role="tabpanel"] { font-size: .79rem; margin: 9px auto 0; }
+.specimen-tabs { width: 100%; align-items: center; }
+.specimen-navigation {
+  width: min(100%, 29rem);
+  min-height: 16rem;
+  justify-content: flex-end;
+}
+.specimen-navigation > [role="tabpanel"] {
+  order: -1;
+  width: 100%;
+  margin: 0;
+  padding: .65rem .5rem;
+}
+.specimen-navigation > [role="tabpanel"]:not([hidden]) { display: grid; align-content: center; gap: .65rem; }
+.specimen-navigation-icon { color: #b5d6fe; }
+.specimen-navigation strong { font-size: clamp(1.5rem, 5vw, 2.5rem); letter-spacing: -.045em; }
+.specimen-navigation [role="tab"][data-state="active"] { color: #d8ecff; }
 .specimen-menu {
   width: 44px; height: 44px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
   box-shadow: inset 0 0 0 .75px var(--meniscus-rim-side), inset 0 1px 1px -.5px var(--meniscus-rim-top);
@@ -176,6 +192,12 @@ button:where(:not(:disabled)), summary { cursor: pointer; }
     radial-gradient(ellipse 125% 66% at 76% 110%, #273d63 79%, #405477 79.4%, transparent 80%),
     radial-gradient(ellipse 103% 60% at 25% 85%, #2e456b 71%, #506787 71.5%, transparent 72%),
     radial-gradient(ellipse at 44% 10%, #273650, #172136 70%);
+}
+.optical-demo:has(.specimen-navigation) {
+  background:
+    radial-gradient(ellipse 110% 80% at 52% 124%, #23395c 74%, #7596bb 75%, transparent 76%),
+    radial-gradient(ellipse 122% 66% at 33% 116%, #394f75 79%, #6689b1 80%, transparent 81%),
+    linear-gradient(160deg, #20283e, #141c32);
 }
 .refractive-stage {
   background:

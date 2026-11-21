@@ -1,4 +1,4 @@
-import { Columns2, Ellipsis, LayoutGrid, List, RotateCcw, SlidersHorizontal, Sun } from "lucide-react"
+import { AlarmClock, AudioLines, BookOpen, Ellipsis, Moon, RotateCcw, SlidersHorizontal, Sun } from "lucide-react"
 import { useId, useState } from "react"
 import { Switch } from "@/components/ui/switch"
 import { Button } from "@/components/ui/button"
@@ -38,16 +38,27 @@ export function ExposureDemo({ value, moving = false, onValueChange }: { value?:
   </div>
 }
 
+export const dockDestinations = [
+  { id: "today", label: "Today", icon: Moon, title: "Tonight" },
+  { id: "journal", label: "Journal", icon: BookOpen, title: "Sleep journal" },
+  { id: "sounds", label: "Sounds", icon: AudioLines, title: "Wind down" },
+  { id: "alarm", label: "Alarm", icon: AlarmClock, title: "Wake up" },
+]
+
 export function TabsDemo({ compact = false, value, onValueChange }: { compact?: boolean; value?: string; onValueChange?: (value: string) => void }) {
-  return <Tabs defaultValue="grid" value={value} onValueChange={onValueChange} className="specimen-tabs">
-    <TabsList aria-label="Layout">
-      <TabsTrigger value="grid"><LayoutGrid size={14}/> Grid</TabsTrigger>
-      <TabsTrigger value="list"><List size={15}/> List</TabsTrigger>
-      <TabsTrigger value="split"><Columns2 size={14}/> Split</TabsTrigger>
+  return <Tabs defaultValue="today" value={value} onValueChange={onValueChange}
+    className={compact ? "specimen-tabs" : "specimen-tabs specimen-navigation"}>
+    <TabsList variant="dock" aria-label="Sleep navigation">
+      {dockDestinations.map(({ id, label, icon: Icon }) => (
+        <TabsTrigger key={id} value={id}><Icon size={18} aria-hidden/>{label}</TabsTrigger>
+      ))}
     </TabsList>
-    <TabsContent className={compact ? "sr-only" : undefined} value="grid">Grid layout selected.</TabsContent>
-    <TabsContent className={compact ? "sr-only" : undefined} value="list">List layout selected.</TabsContent>
-    <TabsContent className={compact ? "sr-only" : undefined} value="split">Split layout selected.</TabsContent>
+    {dockDestinations.map(({ id, title, icon: Icon }) => (
+      <TabsContent key={id} className={compact ? "sr-only" : undefined} value={id}>
+        <Icon className="specimen-navigation-icon" size={34} aria-hidden/>
+        <strong>{title}</strong>
+      </TabsContent>
+    ))}
   </Tabs>
 }
 

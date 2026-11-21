@@ -26,7 +26,7 @@ function Tabs({ className, orientation = "horizontal", value, defaultValue, onVa
 }
 
 const tabsListVariants = cva("meniscus-tabs-list",{
-  variants: { variant: { default: "meniscus-tab-tray", line: "meniscus-tab-line" } },
+  variants: { variant: { default: "meniscus-tab-tray", dock: "meniscus-tab-tray meniscus-tab-dock", line: "meniscus-tab-line" } },
   defaultVariants: { variant: "default" },
 })
 
@@ -36,7 +36,9 @@ function TabsList({
 }: React.ComponentProps<typeof Primitive.List> & VariantProps<typeof tabsListVariants>) {
   const node = React.useRef<HTMLDivElement>(null)
   const lens = React.useRef<HTMLSpanElement>(null)
-  const lensSurface = useGlassSurface(lens,1,false,"lens")
+  const dock = variant === "dock"
+  const hasLens = variant === "default" || dock
+  const lensSurface = useGlassSurface(lens,dock ? 1.65 : 1,false,"lens")
   const geometry = React.useRef<{ vertical: boolean; width: number; height: number } | null>(null)
   const active = React.useContext(TabsContext)
   const [springs] = React.useState(() => [spring(0,440,32),spring(0,410,33),spring(0,440,32)])
@@ -49,8 +51,8 @@ function TabsList({
     const rect = geometry.current
     if (!thumb || !rect) return
     const held = clamp(lift.value)
-    const growX = rect.width * .14 * held
-    const growY = rect.height * .19 * held
+    const growX = rect.width * (dock ? .21 : .14) * held
+    const growY = rect.height * (dock ? .24 : .19) * held
     const x = rect.vertical ? cross.value : position.value
     const y = rect.vertical ? position.value : cross.value
     const strength = held.toFixed(2)
@@ -90,7 +92,7 @@ function TabsList({
 
   React.useLayoutEffect(() => {
     const list = node.current
-    if (!list || variant !== "default") return
+    if (!list || !hasLens) return
     const resize = new ResizeObserver(align)
     const observe = () => {
       resize.disconnect()
@@ -102,7 +104,7 @@ function TabsList({
     mutation.observe(list,{ subtree:true, childList:true, attributes:true, attributeFilter:["data-state","data-orientation"] })
     observe()
     return () => { resize.disconnect(); mutation.disconnect() }
-  }, [variant])
+  }, [hasLens, dock])
 
   const coordinate = (e: React.PointerEvent) => geometry.current?.vertical ? e.clientY : e.clientX
 
@@ -136,14 +138,14 @@ function TabsList({
     invalidate()
   }
 
-  const optics = variant === "default" && <span aria-hidden ref={lensSurface} className="meniscus-tab-lens"/>
+  const optics = hasLens && <span aria-hidden ref={lensSurface} className="meniscus-tab-lens"/>
   const child = React.isValidElement<{children?: React.ReactNode}>(children) ? children : null
   return (
     <Primitive.List
       {...props} asChild={asChild && !!child} ref={node} data-slot="tabs-list" data-variant={variant} className={cn(tabsListVariants({variant}),className)}
       onPointerDown={e => {
         onPointerDown?.(e)
-        if (e.defaultPrevented || variant !== "default" || e.button !== 0 || !e.isPrimary || !geometry.current) return
+        if (e.defaultPrevented || !hasLens || e.button !== 0 || !e.isPrimary || !geometry.current) return
         const selected = (e.target as HTMLElement).closest('[role="tab"][data-state="active"]')
         if (!selected || !motionFactor(e.currentTarget)) return
         const axis = coordinate(e)

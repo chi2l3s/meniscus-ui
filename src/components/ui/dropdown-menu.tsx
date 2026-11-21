@@ -314,7 +314,7 @@ function DropdownMenuSubTrigger({
 }
 
 function DropdownMenuSubContent({
-  className, ref, forceMount, children, asChild, sideOffset = 2,
+  className, ref, forceMount, children, asChild, sideOffset = 7,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.SubContent>) {
   const { attach } = useMenuPanel(ref, true)
