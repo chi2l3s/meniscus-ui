@@ -1,7 +1,7 @@
 import * as React from "react"
 import {
-  ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check, ChevronRight, Command, Copy,
-  Github, Layers3, Menu, Search, SlidersHorizontal, X,
+  ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, ChevronRight, Command, FileCode2,
+  Github, Layers3, Search, SlidersHorizontal, Terminal, X,
 } from "lucide-react"
 import catalog from "./catalog.json"
 import { MenuDemo, SwitchDemo, TabsDemo } from "@/examples/glass-demos"
@@ -9,6 +9,8 @@ import { Appearance, useAppearance } from "./appearance"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { NavigationMenu, NavigationMenuItem, NavigationMenuLink, NavigationMenuList } from "@/components/ui/navigation-menu"
 import { useGlassSurface } from "@/lib/use-glass-surface"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { CodeBlock, CodeBlockActions, CodeBlockContent, CodeBlockCopyButton, CodeBlockHeader, CodeBlockLine, CodeBlockTitle } from "@/components/ui/code-block"
 
 const repository = "https://github.com/chi2l3s/meniscus-ui"
 const ShapeGrid = React.lazy(() => import("@/examples/react-bits/ShapeGrid"))
@@ -36,26 +38,29 @@ function Logo() {
   return <img className="brand-icon" src={import.meta.env.BASE_URL + "meniscus-icon.png"} width="37" height="27" alt=""/>
 }
 
-function Code({ value, title = "Terminal" }: { value: string; title?: string }) {
-  const [status,setStatus] = React.useState("")
-  const timer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  React.useEffect(() => () => clearTimeout(timer.current), [])
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(value)
-      setStatus("Copied")
-    } catch { setStatus("Select the code to copy it") }
-    clearTimeout(timer.current)
-    timer.current = setTimeout(() => setStatus(""),1600)
-  }
-  return <div className="code-block">
-    <div className="code-top"><span>{title}</span><button onClick={copy} aria-label="Copy code">
-      {status === "Copied" ? <Check size={15}/> : <Copy size={15}/>}<span aria-live="polite">{status || "Copy"}</span>
-    </button></div>
-    <ScrollArea className="code-scroll" orientation="both" viewportClassName="code-scroll-viewport">
-      <pre><code>{value}</code></pre>
-    </ScrollArea>
-  </div>
+function Code({ value, title = "Terminal", language = "bash" }: { value: string; title?: string; language?: string }) {
+  const [highlighted, setHighlighted] = React.useState<{ value: string; language: string; lines: React.ReactNode[] }>()
+  React.useEffect(() => {
+    let active = true
+    import("@/lib/highlighter").then(({ highlightCode }) => highlightCode(value.replace(/\n$/, ""), language)).then(lines => {
+      if (active && lines) setHighlighted({ value, language, lines })
+    }).catch(() => {})
+    return () => { active = false }
+  }, [value, language])
+  const lines = highlighted?.value === value && highlighted.language === language
+    ? highlighted.lines
+    : value.replace(/\n$/, "").split("\n")
+  const Icon = language === "bash" ? Terminal : FileCode2
+
+  return <CodeBlock className="catalog-code">
+    <CodeBlockHeader>
+      <CodeBlockTitle><Icon aria-hidden />{title}</CodeBlockTitle>
+      <CodeBlockActions><CodeBlockCopyButton value={value} showLabel /></CodeBlockActions>
+    </CodeBlockHeader>
+    <CodeBlockContent aria-label={title} lineNumbers={lines.length > 1}>
+      {lines.map((line, index) => <CodeBlockLine key={index}>{line}</CodeBlockLine>)}
+    </CodeBlockContent>
+  </CodeBlock>
 }
 
 function ExampleSource({ load, snippet }: { load?: () => Promise<string>; snippet: string }) {
@@ -65,7 +70,7 @@ function ExampleSource({ load, snippet }: { load?: () => Promise<string>; snippe
     load?.().then(value=>{ if (live) setCode(value) },()=>{ if (live) setCode("// The example source could not be loaded.") })
     return () => { live = false }
   },[load])
-  return code ? <Code value={code} title={load ? "Catalog demo source" : "Example"}/> : <p role="status">Loading source…</p>
+  return code ? <Code value={code} title={load ? "Catalog demo source" : "Example"} language="tsx"/> : <p role="status">Loading source…</p>
 }
 
 class PreviewBoundary extends React.Component<React.PropsWithChildren, { failed: boolean }> {
@@ -151,11 +156,11 @@ function Installation() {
     <h2>Initialize shadcn</h2><p>Run this in your project if you don’t already have a <code>components.json</code>.</p>
     <Code value="npx shadcn@latest init" />
     <h2>Register the namespace</h2><p>Merge this entry into your <code>components.json</code>. The address uses the origin of this catalog.</p>
-    <Code value={setup()} title="components.json"/>
+    <Code value={setup()} title="components.json" language="json"/>
     <h2>Add a component</h2><p>The CLI resolves Meniscus dependencies and inserts the shared glass rules into your configured stylesheet.</p>
     <Code value={install("switch")}/>
     <h2>Material settings</h2><p>Set these custom properties on the document root so portaled menus and dialogs inherit the same palette. Choose system, full, or reduced movement using <code>data-meniscus-motion</code>.</p>
-    <Code value={'html {\n  --meniscus-pigment: #0088ff;\n  --meniscus-glass: 1;\n  --meniscus-motion: 1;\n}'} title="CSS"/>
+    <Code value={'html {\n  --meniscus-pigment: #0088ff;\n  --meniscus-glass: 1;\n  --meniscus-motion: 1;\n}'} title="CSS" language="css"/>
     <p className="docs-links"><a href="https://ui.shadcn.com/docs/registry/namespace">shadcn namespaces <ArrowUpRight size={14}/></a>
       <a href="https://developer.apple.com/design/human-interface-guidelines/materials">Apple HIG materials <ArrowUpRight size={14}/></a></p>
   </div>
@@ -232,11 +237,18 @@ export function App() {
   const dialog = React.useRef<HTMLDialogElement>(null)
   const documentationNav = React.useRef<HTMLElement>(null)
   const dockSurface = useGlassSurface<HTMLElement>(undefined, 1.2)
+  const appearanceSurface = useGlassSurface<HTMLButtonElement>(undefined, .9)
   const [navigation,setNavigation] = React.useState(false)
   const [settings,setSettings] = React.useState(false)
   const appearance = useAppearance()
   const current = route.startsWith("components/") ? route.split("/")[1] : ""
   const home = route !== "installation" && route !== "components" && !current
+  const closeSettings = React.useCallback(() => setSettings(false), [])
+  const openSearch = React.useCallback(() => {
+    setNavigation(false)
+    setSettings(false)
+    if (!dialog.current?.open) dialog.current?.showModal()
+  }, [])
   React.useLayoutEffect(() => {
     const sidebar = documentationNav.current
     const selected = sidebar?.querySelector('.component-index [aria-current="page"]')
@@ -251,12 +263,23 @@ export function App() {
     const open = (e:KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase()==="k") {
         e.preventDefault()
-        if (!dialog.current?.open) dialog.current?.showModal()
+        openSearch()
       }
     }
     window.addEventListener("keydown",open)
     return () => window.removeEventListener("keydown",open)
-  },[])
+  },[openSearch])
+  React.useEffect(() => {
+    const desktop = matchMedia("(min-width: 741px)")
+    const close = () => { if (desktop.matches) setNavigation(false) }
+    const closeOnRoute = () => setNavigation(false)
+    desktop.addEventListener("change", close)
+    window.addEventListener("hashchange", closeOnRoute)
+    return () => {
+      desktop.removeEventListener("change", close)
+      window.removeEventListener("hashchange", closeOnRoute)
+    }
+  }, [])
   return <>
     <a href="#main" className="skip" onClick={event=>{
       event.preventDefault()
@@ -274,28 +297,33 @@ export function App() {
         </NavigationMenuList>
       </NavigationMenu>
       <div className="top-actions">
-        <button className="icon-button global-search" onClick={()=>dialog.current?.showModal()} aria-label="Search components"><Search size={18}/></button>
+        <button className="icon-button global-search" onClick={openSearch} aria-label="Search components"><Search size={18}/></button>
         <a className="icon-button repo-link" href={repository} aria-label="GitHub repository"><Github size={18}/></a>
-        <button className="appearance-button" aria-label="Appearance" aria-expanded={settings} aria-controls="appearance" onClick={()=>setSettings(!settings)}><SlidersHorizontal size={17}/><span>Appearance</span></button>
-        {!home && <button className="icon-button mobile-menu" aria-label={navigation?"Close navigation":"Open navigation"} aria-expanded={navigation} aria-controls="site-navigation" onClick={()=>setNavigation(!navigation)}>{navigation?<X size={20}/>:<Menu size={20}/>}</button>}
+        <button ref={appearanceSurface} className="appearance-button" aria-label="Appearance" aria-expanded={settings} aria-controls="appearance"
+          onClick={() => { setNavigation(false); setSettings(value => !value) }}><SlidersHorizontal size={17}/><span>Appearance</span></button>
+        {!home && <Popover open={navigation} onOpenChange={open => {
+          if (open) closeSettings()
+          setNavigation(open)
+        }}>
+          <PopoverTrigger asChild>
+            <button type="button" className="icon-button mobile-menu" aria-label={navigation ? "Close navigation" : "Open navigation"}>
+              <svg className="mobile-menu-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                <path className="mobile-menu-stroke-top" d="M5 9H19" />
+                <path className="mobile-menu-stroke-bottom" d="M5 15H19" />
+              </svg>
+            </button>
+          </PopoverTrigger>
+          <PopoverContent className="mobile-navigation" aria-label="Browse documentation" align="end" sideOffset={12} collisionPadding={12}
+            onCloseAutoFocus={event => { if (dialog.current?.open) event.preventDefault() }}>
+            <DocumentationLinks route={route} current={current} openSearch={openSearch} onNavigate={() => setNavigation(false)} />
+          </PopoverContent>
+        </Popover>}
       </div>
-      {settings && <Appearance {...appearance} close={()=>setSettings(false)}/>}
+      {settings && <Appearance {...appearance} close={closeSettings}/>}
     </header>
     <div className={home ? "landing-layout" : "site-layout"}>
-      {!home && <aside ref={documentationNav} id="site-navigation" className={"site-sidebar"+(navigation?" visible":"")}>
-        <button className="search-launch" onClick={()=>dialog.current?.showModal()}><Search size={16}/><span>Search components</span><kbd>Ctrl K</kbd></button>
-        <nav aria-label="Documentation" onClick={event => {
-          if (event.target instanceof Element && event.target.closest("a")) setNavigation(false)
-        }}>
-          <div className="sidebar-heading">Get started</div>
-          <a href="#overview" aria-current={!route||route==="overview"?"page":undefined}><BookOpen size={15}/>Overview</a>
-          <a href="#installation" aria-current={route==="installation"?"page":undefined}><Command size={15}/>Installation</a>
-          <a href="#components"><Layers3 size={15}/>Components</a>
-          <details className="component-index" open={Boolean(current)}>
-            <summary>Component index <span>{catalog.length}</span></summary>
-            {catalog.map(item=><a key={item.name} href={componentHref(item.name)} aria-current={current===item.name?"page":undefined}>{item.title}</a>)}
-          </details>
-        </nav>
+      {!home && <aside ref={documentationNav} className="site-sidebar">
+        <DocumentationLinks route={route} current={current} openSearch={openSearch} />
       </aside>}
       <main id="main" className={home ? "landing-main" : "site-main"} tabIndex={-1}>
         {route==="installation"?<Installation/>:route==="components"?<Directory/>:current?<ComponentPage name={current} key={current}/>:(
@@ -307,6 +335,28 @@ export function App() {
       </main>
     </div>
     <SearchDialog dialog={dialog}/>
+  </>
+}
+
+function DocumentationLinks({ route, current, openSearch, onNavigate }: {
+  route: string
+  current: string
+  openSearch: () => void
+  onNavigate?: () => void
+}) {
+  return <>
+    <button className="search-launch" onClick={openSearch}><Search size={16}/><span>Search components</span><kbd>Ctrl K</kbd></button>
+    <nav aria-label="Documentation">
+      <div className="sidebar-heading">Get started</div>
+      <a href="#overview" onClick={onNavigate}><BookOpen size={15}/>Overview</a>
+      <a href="#installation" onClick={onNavigate} aria-current={route === "installation" ? "page" : undefined}><Command size={15}/>Installation</a>
+      <a href="#components" onClick={onNavigate} aria-current={route === "components" ? "page" : undefined}><Layers3 size={15}/>Components</a>
+      <details className="component-index" open={Boolean(current)}>
+        <summary>Component index <span>{catalog.length}</span></summary>
+        {catalog.map(item => <a key={item.name} href={componentHref(item.name)} onClick={onNavigate}
+          aria-current={current === item.name ? "page" : undefined}>{item.title}</a>)}
+      </details>
+    </nav>
   </>
 }
 

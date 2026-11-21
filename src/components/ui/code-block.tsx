@@ -86,38 +86,42 @@ function CodeBlockActions({
 
 function CodeBlockCopyButton({
   value,
+  showLabel = false,
   variant = "ghost",
   size = "icon-xs",
   className,
   onClick,
   ...props
-}: React.ComponentProps<typeof Button> & { value: string }) {
-  const [copied, setCopied] = React.useState(false)
+}: React.ComponentProps<typeof Button> & { value: string; showLabel?: boolean }) {
+  const [status, setStatus] = React.useState<"idle" | "copied" | "error">("idle")
+  const reset = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  React.useEffect(() => () => clearTimeout(reset.current), [])
 
-  React.useEffect(() => {
-    if (!copied) {
-      return
-    }
-
-    const timeout = setTimeout(() => setCopied(false), 2000)
-    return () => clearTimeout(timeout)
-  }, [copied])
+  function report(next: "copied" | "error") {
+    clearTimeout(reset.current)
+    setStatus(next)
+    reset.current = setTimeout(() => setStatus("idle"), 2000)
+  }
 
   return (
     <>
       <Button
         data-slot="code-block-copy-button"
-        data-copied={copied || undefined}
+        data-copied={status === "copied" || undefined}
+        data-copy-status={status}
         variant={variant}
-        size={size}
-        aria-label={copied ? "Copied" : "Copy"}
-        className={cn(className)}
-        onClick={(event) => {
+        size={showLabel && size === "icon-xs" ? "xs" : size}
+        aria-label={status === "copied" ? "Copied" : showLabel ? "Copy code" : "Copy"}
+        className={className}
+        onClick={async (event) => {
           onClick?.(event)
-          navigator.clipboard
-            .writeText(value)
-            .then(() => setCopied(true))
-            .catch(() => {})
+          if (event.defaultPrevented) return
+          try {
+            await navigator.clipboard.writeText(value)
+            report("copied")
+          } catch {
+            report("error")
+          }
         }}
         {...props}
       >
@@ -137,9 +141,14 @@ function CodeBlockCopyButton({
             remixicon="RiCheckLine"
           />
         </span>
+        {showLabel && <span className="meniscus-copy-label" aria-hidden="true">
+          <span data-label="idle">Copy</span>
+          <span data-label="copied">Copied</span>
+          <span data-label="error">Retry</span>
+        </span>}
       </Button>
       <span aria-live="polite" className="sr-only">
-        {copied ? "Copied" : ""}
+        {status === "copied" ? "Code copied" : status === "error" ? "Select the code to copy it manually." : ""}
       </span>
     </>
   )

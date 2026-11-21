@@ -779,15 +779,43 @@
 [data-slot="avatar"][data-size="default"] { width: 2.5rem; height: 2.5rem; }
 [data-slot="avatar"][data-size="lg"] { width: 3.25rem; height: 3.25rem; }
 [data-slot="kbd"] { border-radius: .38rem; padding-inline: .35rem; }
-[data-slot="code-block"] { border-radius: 1rem; }
-[data-slot="code-block-content"] { font-size: .875rem; line-height: 1.55; }
+[data-slot="code-block"] {
+  border-radius: 1.25rem;
+  box-shadow: inset 0 1px var(--meniscus-rim-top), 0 5px 18px #1321380e;
+}
+[data-slot="code-block"][data-variant="default"] {
+  background: color-mix(in srgb, var(--card) 84%, var(--muted));
+  border-color: var(--meniscus-rim-side);
+}
+[data-slot="code-block-header"] {
+  min-block-size: 3rem;
+  padding: .45rem .65rem .45rem 1rem;
+  border-block-end: 1px solid var(--meniscus-rim-side);
+  background: color-mix(in srgb, var(--meniscus-ink-color) 4%, transparent);
+}
+[data-slot="code-block-title"] { font-size: .81rem; font-weight: 650; }
+[data-slot="code-block-header"] [data-slot="code-block-actions"] { margin-block: 0; margin-inline-end: 0; }
+[data-slot="code-block-content"] { font-size: .875rem; line-height: 1.65; }
+[data-slot="code-block-copy-button"][data-variant="ghost"] {
+  background-color: color-mix(in srgb, var(--meniscus-ink-color) 5%, transparent);
+  box-shadow: inset 0 0 0 1px var(--meniscus-rim-side);
+}
+[data-slot="code-block-copy-button"][data-variant="ghost"]:hover {
+  background-color: color-mix(in srgb, var(--meniscus-ink-color) 11%, transparent);
+}
+[data-slot="code-block-copy-button"][data-copied] { color: var(--meniscus-accent-ink, var(--foreground)); }
 .meniscus-copy-icon { display: grid; }
-.meniscus-copy-icon > svg {
+.meniscus-copy-label { display: grid; }
+.meniscus-copy-icon > svg, .meniscus-copy-label > span {
   grid-area: 1 / 1;
   transition: opacity calc(120ms * var(--meniscus-motion)) ease-out;
 }
 [data-slot="code-block-copy-button"]:not([data-copied]) .meniscus-copy-icon > svg:last-child,
 [data-slot="code-block-copy-button"][data-copied] .meniscus-copy-icon > svg:first-child { opacity: 0; }
+.meniscus-copy-label > span { opacity: 0; }
+[data-copy-status="idle"] [data-label="idle"],
+[data-copy-status="copied"] [data-label="copied"],
+[data-copy-status="error"] [data-label="error"] { opacity: 1; }
 [data-slot="scroll-area"]:not(:where([data-slot="command"] *, [data-slot="combobox-content"] *)) {
   border-radius: 1rem;
   background: var(--meniscus-pane);
