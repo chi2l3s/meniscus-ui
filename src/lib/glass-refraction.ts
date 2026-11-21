@@ -1,5 +1,5 @@
 type Box = { x: number; y: number; width: number; height: number }
-type Shape = { width: number; height: number; radii?: number[]; panel?: Box }
+type Shape = { width: number; height: number; radii?: number[]; panel?: Box; path?: string }
 export type GlassProfile = "panel" | "lens" | "dock"
 
 const svgNS = "http://www.w3.org/2000/svg"
@@ -133,11 +133,21 @@ export function createGlassRefraction(element: HTMLElement, bend = 1, profile: G
   function draw() {
     timer = undefined
     if (!latest || !element.isConnected) return
-    const { width, height, radii, panel } = latest
-    const key = [width, height, radii?.join(":"), panel && Object.values(panel).join(":")].join("|")
+    const { width, height, radii, panel, path } = latest
+    const key = [width, height, radii?.join(":"), panel ? Object.values(panel).join(":") : path].join("|")
     if (key === rendered || width < 2 || height < 2) return
     lastFrame = performance.now()
-    const data = displacement(canvas, context!, latest, profile)
+    let shape = latest
+    // Registry menus installed before the panel geometry change still pass a clip contour.
+    if (path && !panel) {
+      const outline = svg("path")
+      outline.setAttribute("d", path)
+      root.append(outline)
+      const bounds = outline.getBBox()
+      outline.remove()
+      if (bounds.width > 0 && bounds.height > 0) shape = { ...latest, panel: bounds }
+    }
+    const data = displacement(canvas, context!, shape, profile)
     scale = data.scale
     image.setAttribute("width",String(width))
     image.setAttribute("height",String(height))

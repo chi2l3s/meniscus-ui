@@ -170,11 +170,13 @@ export default function SidebarExample() {
   }
 
   const [selectedVersion, setSelectedVersion] = React.useState(data.versions[0])
+  const [section, setSection] = React.useState("Data Fetching")
 
   return (
-    <SidebarProvider>
-      <Sidebar>
+    <SidebarProvider contained defaultOpen={false} className="sidebar-specimen">
+      <Sidebar variant="floating">
         <SidebarHeader>
+          <SidebarTrigger className="self-end"/>
           <SidebarMenu>
             <SidebarMenuItem>
               <DropdownMenu>
@@ -256,8 +258,8 @@ export default function SidebarExample() {
                 <SidebarMenu>
                   {item.items.map((subItem) => (
                     <SidebarMenuItem key={subItem.title}>
-                      <SidebarMenuButton asChild isActive={subItem.isActive}>
-                        <a href={subItem.url}>{subItem.title}</a>
+                      <SidebarMenuButton isActive={section === subItem.title} onClick={() => setSection(subItem.title)}>
+                        {subItem.title}
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   ))}
@@ -272,13 +274,14 @@ export default function SidebarExample() {
         <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
           <SidebarTrigger className="-ml-1" />
         </header>
-        <div className="flex flex-1 flex-col gap-4 p-4">
+        <div className="flex flex-1 flex-col gap-5 p-5 sm:p-7">
+          <h2 className="text-xl font-semibold">{section}</h2>
           <div className="grid auto-rows-min gap-4 md:grid-cols-3">
             <div className="aspect-video rounded-xl bg-muted/50" />
             <div className="aspect-video rounded-xl bg-muted/50" />
             <div className="aspect-video rounded-xl bg-muted/50" />
           </div>
-          <div className="min-h-[100vh] flex-1 rounded-xl bg-muted/50 md:min-h-min" />
+          <div className="min-h-20 flex-1 rounded-xl bg-muted/50" />
         </div>
       </SidebarInset>
     </SidebarProvider>

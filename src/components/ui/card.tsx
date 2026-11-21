@@ -1,13 +1,19 @@
+"use client"
+
 import * as React from "react"
 import { cn } from "cn"
+import { useGlassSurface } from "@/lib/use-glass-surface"
 
 function Card({
   className,
   size = "default",
+  ref,
   ...props
 }: React.ComponentProps<"div"> & { size?: "default" | "sm" }) {
+  const surface = useGlassSurface(ref, .78)
   return (
     <div
+      ref={surface}
       data-slot="card"
       data-size={size}
       className={cn(

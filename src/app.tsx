@@ -1,15 +1,16 @@
 import * as React from "react"
 import {
   ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check, ChevronRight, Command, Copy,
-  Github, Menu, Search, SlidersHorizontal, X,
+  Github, Layers3, Menu, Search, SlidersHorizontal, X,
 } from "lucide-react"
 import catalog from "./catalog.json"
 import { MenuDemo, SwitchDemo, TabsDemo } from "@/examples/glass-demos"
-import { HeroStage } from "@/examples/hero-stage"
 import { Appearance, useAppearance } from "./appearance"
+import { ScrollArea } from "@/components/ui/scroll-area"
 
 const repository = "https://github.com/chi2l3s/meniscus-ui"
 const ShapeGrid = React.lazy(() => import("@/examples/react-bits/ShapeGrid"))
+const Landing = React.lazy(() => import("./landing"))
 const componentHref = (name: string) => "#components/" + name
 const loaders = import.meta.glob<{ default: React.ComponentType }>("./examples/upstream/*-example.tsx")
 const source = import.meta.glob<string>("./examples/upstream/*-example.tsx", { query: "?raw", import: "default" })
@@ -18,7 +19,7 @@ const manualSource = import.meta.glob<string>("./examples/manual/*-example.tsx",
 const demoOverrides: Record<string,React.ComponentType> = { switch: SwitchDemo, tabs: TabsDemo, "dropdown-menu": MenuDemo }
 const refractivePreviews = new Set([
   "alert-dialog","combobox","command","context-menu","date-picker","dialog","drawer","hover-card",
-  "menubar","navigation-menu","popover","select","sheet","sidebar","toast",
+  "menubar","navigation-menu","popover","select","sheet","sidebar","toast","card","data-table",
 ])
 const exampleNames = new Map(catalog.map(({name}) => {
   const key = "./examples/upstream/" + name + "-example.tsx"
@@ -26,21 +27,11 @@ const exampleNames = new Map(catalog.map(({name}) => {
   const loader = loaders[key] ?? manual[manualKey]
   return [name, { Component: demoOverrides[name] ?? (loader ? React.lazy(loader) : undefined), code: source[key] ?? manualSource[manualKey] }]
 }))
-const featured = [
-  { id: "switch", label: "Switch", copy: "A lens that expands under your finger and bends the color of the track." },
-  { id: "tabs", label: "Tabs", copy: "A draggable selection capsule that follows your gesture across tabs." },
-  { id: "dropdown-menu", label: "Dropdown Menu", copy: "An anchored surface that stretches from its trigger and clips to the glass." },
-]
 const setup = () => JSON.stringify({registries:{"@meniscus": location.origin + "/r/{name}.json"}},null,2)
 const install = (name: string) => "npx shadcn@latest add @meniscus/" + name
 
 function Logo() {
-  return <span className="brand-icon" aria-hidden><svg viewBox="0 0 32 32" width="32" height="32" fill="none">
-    <defs><linearGradient id="logo-ink" x1="4" x2="29" y1="2" y2="30" gradientUnits="userSpaceOnUse"><stop stopColor="#43bbff"/><stop offset="1" stopColor="#0066dc"/></linearGradient></defs>
-    <rect x="1" y="1" width="30" height="30" rx="9" fill="url(#logo-ink)" />
-    <path d="M7.5 21.5v-8.1c0-2 2.5-2.9 3.8-1.4l4.7 5.5 4.7-5.5c1.3-1.5 3.8-.6 3.8 1.4v8.1" stroke="#fff" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round"/>
-    <path d="M5 9.5a7 7 0 0 1 6.5-6h9" stroke="#ecf8ff" strokeOpacity=".55" strokeLinecap="round"/>
-  </svg></span>
+  return <img className="brand-icon" src={import.meta.env.BASE_URL + "meniscus-icon.png"} width="37" height="27" alt=""/>
 }
 
 function Code({ value, title = "Terminal" }: { value: string; title?: string }) {
@@ -59,7 +50,9 @@ function Code({ value, title = "Terminal" }: { value: string; title?: string }) 
     <div className="code-top"><span>{title}</span><button onClick={copy} aria-label="Copy code">
       {status === "Copied" ? <Check size={15}/> : <Copy size={15}/>}<span aria-live="polite">{status || "Copy"}</span>
     </button></div>
-    <pre><code>{value}</code></pre>
+    <ScrollArea className="code-scroll" orientation="both" viewportClassName="code-scroll-viewport">
+      <pre><code>{value}</code></pre>
+    </ScrollArea>
   </div>
 }
 
@@ -125,36 +118,16 @@ function SearchDialog({ dialog }: { dialog: React.RefObject<HTMLDialogElement | 
           }}/>
         <button aria-label="Close search" onClick={()=>dialog.current?.close()}><X size={18}/></button>
       </div>
+      <ScrollArea viewportAsChild className="search-scroll">
       <div className="search-results" id="search-results" role="listbox" aria-label="Matching components">
         {visible.map((item,i)=><div key={item.name} role="option" aria-selected={i===index}
           id={"result-"+item.name} onMouseEnter={()=>setIndex(i)}
           onClick={()=>go(item.name)}><span>{item.title}</span><ArrowRight size={14}/></div>)}
         {visible.length===0 && <p>No matching components.</p>}
       </div>
+      </ScrollArea>
     </div>
   </dialog>
-}
-
-function Overview({ settings }: { settings: ReturnType<typeof useAppearance>["settings"] }) {
-  return <>
-    <section className="overview-intro">
-      <div className="eyebrow"><span/> AN OPEN COMPONENT REGISTRY</div>
-      <h1>Liquid Glass<br/><em>for the web.</em></h1>
-      <p>Shadcn components with refractive surfaces, tactile controls and motion that follows your touch.</p>
-      <div className="intro-actions">
-        <a className="catalog-primary" href="#components">Browse components <ArrowRight size={17}/></a>
-        <a className="catalog-secondary" href="#installation">Installation <ArrowUpRight size={16}/></a>
-      </div>
-    </section>
-    <HeroStage motion={settings.motion} reduction={settings.reduction}/>
-    <section className="featured">
-      <div className="section-top"><h2>Shape, light, and motion</h2><a href="#components">All {catalog.length} components <ArrowRight size={16}/></a></div>
-      <div className="feature-grid">{featured.map((item,index)=><a key={item.id} href={componentHref(item.id)}>
-        <div className={"feature-icon feature-"+index}><span/></div>
-        <h3>{item.label}<ArrowUpRight size={15}/></h3><p>{item.copy}</p>
-      </a>)}</div>
-    </section>
-  </>
 }
 
 function Directory() {
@@ -259,6 +232,7 @@ export function App() {
   const [settings,setSettings] = React.useState(false)
   const appearance = useAppearance()
   const current = route.startsWith("components/") ? route.split("/")[1] : ""
+  const home = route !== "installation" && route !== "components" && !current
   React.useEffect(() => {
     const open = (e:KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase()==="k") {
@@ -276,34 +250,43 @@ export function App() {
       main?.focus()
       main?.scrollIntoView()
     }}>Skip to content</a>
-    <header className="topbar">
+    <header className="topbar" data-landing={home || undefined}>
       <a className="brand" href="#overview"><Logo/>Meniscus <span>UI</span></a>
       <nav className="top-nav" aria-label="Primary">
         <a href="#overview" aria-current={!route||route==="overview"?"page":undefined}>Overview</a>
         <a href="#components" aria-current={route.startsWith("components")?"page":undefined}>Components</a>
-        <a href="#installation" aria-current={route==="installation"?"page":undefined}>Installation</a>
+        <a href="#installation" aria-current={route==="installation"?"page":undefined}>Docs</a>
       </nav>
       <div className="top-actions">
         <button className="icon-button global-search" onClick={()=>dialog.current?.showModal()} aria-label="Search components"><Search size={18}/></button>
         <a className="icon-button repo-link" href={repository} aria-label="GitHub repository"><Github size={18}/></a>
         <button className="appearance-button" aria-label="Appearance" aria-expanded={settings} aria-controls="appearance" onClick={()=>setSettings(!settings)}><SlidersHorizontal size={17}/><span>Appearance</span></button>
-        <button className="icon-button mobile-menu" aria-label={navigation?"Close navigation":"Open navigation"} aria-expanded={navigation} aria-controls="site-navigation" onClick={()=>setNavigation(!navigation)}>{navigation?<X size={20}/>:<Menu size={20}/>}</button>
+        {!home && <button className="icon-button mobile-menu" aria-label={navigation?"Close navigation":"Open navigation"} aria-expanded={navigation} aria-controls="site-navigation" onClick={()=>setNavigation(!navigation)}>{navigation?<X size={20}/>:<Menu size={20}/>}</button>}
       </div>
       {settings && <Appearance {...appearance} close={()=>setSettings(false)}/>}
     </header>
-    <div className="site-layout">
-      <aside id="site-navigation" className={"site-sidebar"+(navigation?" visible":"")}>
+    <div className={home ? "landing-layout" : "site-layout"}>
+      {!home && <aside id="site-navigation" className={"site-sidebar"+(navigation?" visible":"")}>
         <button className="search-launch" onClick={()=>dialog.current?.showModal()}><Search size={16}/><span>Search components</span><kbd>Ctrl K</kbd></button>
-        <nav aria-label="Documentation" onClick={()=>setNavigation(false)}>
+        <nav aria-label="Documentation" onClick={event => {
+          if (event.target instanceof Element && event.target.closest("a")) setNavigation(false)
+        }}>
           <div className="sidebar-heading">Get started</div>
           <a href="#overview" aria-current={!route||route==="overview"?"page":undefined}><BookOpen size={15}/>Overview</a>
           <a href="#installation" aria-current={route==="installation"?"page":undefined}><Command size={15}/>Installation</a>
-          <div className="sidebar-heading component-heading"><a href="#components">Components</a><span>{catalog.length}</span></div>
-          {catalog.map(item=><a key={item.name} href={componentHref(item.name)} aria-current={current===item.name?"page":undefined}>{item.title}</a>)}
+          <a href="#components"><Layers3 size={15}/>Components</a>
+          <details className="component-index" open={Boolean(current)}>
+            <summary>Component index <span>{catalog.length}</span></summary>
+            {catalog.map(item=><a key={item.name} href={componentHref(item.name)} aria-current={current===item.name?"page":undefined}>{item.title}</a>)}
+          </details>
         </nav>
-      </aside>
-      <main id="main" className={!route || route==="overview" ? "site-main home-main" : "site-main"} tabIndex={-1}>
-        {route==="installation"?<Installation/>:route==="components"?<Directory/>:current?<ComponentPage name={current} key={current}/>:<Overview settings={appearance.settings}/>}
+      </aside>}
+      <main id="main" className={home ? "landing-main" : "site-main"} tabIndex={-1}>
+        {route==="installation"?<Installation/>:route==="components"?<Directory/>:current?<ComponentPage name={current} key={current}/>:(
+          <React.Suspense fallback={<p role="status" className="landing-loading">Loading Meniscus UI…</p>}>
+            <Landing motion={appearance.settings.motion} reduction={appearance.settings.reduction}/>
+          </React.Suspense>
+        )}
         <footer className="site-footer"><a href="#overview">Meniscus UI</a><span>Built for shadcn/ui</span></footer>
       </main>
     </div>

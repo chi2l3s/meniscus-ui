@@ -70,7 +70,10 @@ function ToastPromise() {
       }),
       {
         loading: "Creating event…",
-        success: (data) => `${data.name} created.`,
+        success: (data) => ({
+          title: `${data.name} created`,
+          description: "The event was added to your calendar.",
+        }),
         error: "Could not create event.",
       }
     )

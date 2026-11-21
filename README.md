@@ -66,7 +66,9 @@ Buttons and text fields use a 44 CSS pixel default control height. Larger action
 - **Slider.** The thumb expands while held. Its optical layer draws from the slider’s own track palette, including horizontal, vertical and inverted ranges. Arrow keys move the thumb in the configured steps.
 - **Dropdown Menu.** A spring retargets to the open or closed state. One contour connects the trigger droplet to the panel and determines the rim, the text clip and the optical displacement map. Keyboard dismissal restores focus through Radix.
 - **Other overlays.** Menus, popovers, dialogs and sheets have a transparent fill. In Chromium, a Canvas 2D pass generates the rounded panel’s displacement map and an SVG filter applies it to the composited backdrop. Refraction is concentrated near the rim. Browsers without SVG backdrop support use colorless CSS blur. Both paths work without WebGL.
-- Cards, forms and text remain in the content layer. Reduced motion takes precedence over springs and transition duration. Increased contrast and reduced transparency make surfaces opaque.
+- **Toast.** Mount `<Toaster />` once near the application root. The default top island resizes around each message, including promise updates. Set `placement="bottom"` to use the stacked presentation.
+- **Scroll Area and Sidebar.** Scroll Area supports vertical, horizontal, and two-axis scrolling. Pass `contained` to `SidebarProvider` to keep the sidebar within its layout.
+- Reduced motion takes precedence over springs and transition duration. Increased contrast and reduced transparency make glass surfaces opaque.
 
 ## Sources
 

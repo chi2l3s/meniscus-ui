@@ -219,6 +219,20 @@
 [data-slot="sheet-content"],
 [data-slot="drawer-content"],
 [data-slot="toast"],
+[data-slot="card"],
+[data-slot="data-table-surface"],
+[data-slot="alert"],
+[data-slot="accordion"],
+[data-slot="empty"],
+[data-slot="questionnaire"],
+[data-slot="code-block"],
+[data-slot="chart"],
+[data-slot="attachment"],
+[data-slot="bubble-content"],
+[data-slot="trace"],
+[data-slot="command"],
+[data-slot="sidebar-inner"],
+[data-slot="sidebar"][data-mobile],
 [data-meniscus-optical] {
   --meniscus-refraction: initial;
   --meniscus-material-blur: initial;

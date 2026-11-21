@@ -4,8 +4,6 @@ import * as React from "react"
 import { cn } from "cn"
 import { Checkbox as CheckboxPrimitive } from "radix-ui"
 
-import { IconPlaceholder } from "@/lib/icon"
-
 function Checkbox({
   className,
   ...props
@@ -23,13 +21,11 @@ function Checkbox({
         data-slot="checkbox-indicator"
         className="grid place-content-center text-current transition-none [&>svg]:size-4"
       >
-        <IconPlaceholder
-          lucide="CheckIcon"
-          tabler="IconCheck"
-          hugeicons="Tick02Icon"
-          phosphor="CheckIcon"
-          remixicon="RiCheckLine"
-        />
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.1"
+          strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path data-mark="check" pathLength="1" d="m3.3 8.1 3.05 3.1 6.4-6.45"/>
+          <path data-mark="mixed" pathLength="1" d="M4 8h8"/>
+        </svg>
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>
   )

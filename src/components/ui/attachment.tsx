@@ -1,6 +1,7 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
+import { ScrollArea } from "@/components/ui/scroll-area"
 import { Slot } from "radix-ui"
 
 import { Button } from "@/components/ui/button"
@@ -180,14 +181,11 @@ function AttachmentTrigger({
 
 function AttachmentGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <div
-      data-slot="attachment-group"
-      className={cn(
-        "flex min-w-0 scroll-fade-x snap-x snap-mandatory scroll-px-1 scrollbar-none gap-3 overflow-x-auto overscroll-x-contain py-1 *:data-[slot=attachment]:flex-none *:data-[slot=attachment]:snap-start",
-        className
-      )}
-      {...props}
-    />
+    <ScrollArea className="meniscus-attachment-scroll min-w-0" orientation="horizontal" viewportAsChild>
+      <div data-slot="attachment-group"
+        className={cn("min-w-0 snap-x snap-mandatory scroll-px-1 overscroll-x-contain py-1", className)}
+        {...props}/>
+    </ScrollArea>
   )
 }
 

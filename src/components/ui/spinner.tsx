@@ -1,21 +1,23 @@
 import { cn } from "cn"
 
-import { IconPlaceholder } from "@/lib/icon"
-
 function Spinner({ className, ...props }: React.ComponentProps<"svg">) {
   return (
-    <IconPlaceholder
-      lucide="Loader2Icon"
-      tabler="IconLoader"
-      hugeicons="Loading03Icon"
-      phosphor="SpinnerIcon"
-      remixicon="RiLoaderLine"
+    <svg
       data-slot="spinner"
       role="status"
       aria-label="Loading"
-      className={cn("size-4 animate-spin", className)}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.1"
+      strokeLinecap="round"
+      className={cn("size-4", className)}
       {...props}
-    />
+    >
+      {Array.from({ length: 12 }, (_, index) => (
+        <path key={index} d="M12 2.75v4" transform={`rotate(${index * 30} 12 12)`} opacity={(index + 1) / 12}/>
+      ))}
+    </svg>
   )
 }
 

@@ -23,11 +23,11 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-11 gap-2 px-5",
+        default: "h-12 gap-2 px-5",
         xs: "h-8 gap-1.5 px-3 text-[.8125rem] [&_svg:not([class*='size-'])]:size-3.5",
         sm: "h-9 gap-1.5 px-3.5 text-sm [&_svg:not([class*='size-'])]:size-4",
         lg: "h-13 gap-2 px-6 text-[1.0625rem]",
-        icon: "size-11",
+        icon: "size-12",
         "icon-xs": "size-8 [&_svg:not([class*='size-'])]:size-3.5",
         "icon-sm": "size-9 [&_svg:not([class*='size-'])]:size-4",
         "icon-lg": "size-13",
@@ -46,6 +46,7 @@ function Button({
   size = "default",
   asChild = false,
   ref,
+  onPointerDown, onPointerMove, onPointerUp, onPointerLeave, onPointerCancel,
   ...props
 }: React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
@@ -53,14 +54,41 @@ function Button({
   }) {
   const Comp = asChild ? Slot.Root : "button"
   const surface = useGlassSurface(ref, .7)
+  const glass = variant === "outline" || variant === "secondary"
+
+  function move(event: React.PointerEvent<HTMLButtonElement>) {
+    const button = event.currentTarget
+    if (!button.hasAttribute("data-meniscus-contact")) return
+    const bounds = button.getBoundingClientRect()
+    const x = Math.max(-.5, Math.min(.5, (event.clientX - bounds.left) / bounds.width - .5))
+    const y = Math.max(-.5, Math.min(.5, (event.clientY - bounds.top) / bounds.height - .5))
+    button.style.setProperty("--meniscus-touch-x", `${x * 9}px`)
+    button.style.setProperty("--meniscus-touch-y", `${y * 7}px`)
+  }
+
+  function release(event: React.PointerEvent<HTMLButtonElement>) {
+    event.currentTarget.removeAttribute("data-meniscus-contact")
+  }
 
   return (
     <Comp
       data-slot="button"
       data-variant={variant}
       data-size={size}
-      ref={variant === "outline" ? surface : ref}
+      ref={glass ? surface : ref}
       className={cn(buttonVariants({ variant, size, className }))}
+      onPointerDown={event => {
+        onPointerDown?.(event)
+        const button = event.currentTarget
+        if (event.defaultPrevented || event.button !== 0 || !event.isPrimary
+          || button.disabled || button.getAttribute("aria-disabled") === "true") return
+        button.setAttribute("data-meniscus-contact", "")
+        move(event)
+      }}
+      onPointerMove={event => { onPointerMove?.(event); if (!event.defaultPrevented) move(event) }}
+      onPointerUp={event => { release(event); onPointerUp?.(event) }}
+      onPointerLeave={event => { release(event); onPointerLeave?.(event) }}
+      onPointerCancel={event => { release(event); onPointerCancel?.(event) }}
       {...props}
     />
   )

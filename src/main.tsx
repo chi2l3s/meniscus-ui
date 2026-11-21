@@ -7,5 +7,6 @@ import "./site.css"
 import { createRoot } from "react-dom/client"
 import { App } from "./app"
 import { TooltipProvider } from "@/components/ui/tooltip"
+import { Toaster } from "@/components/ui/toast"
 
-createRoot(document.getElementById("root")!).render(<TooltipProvider><App /></TooltipProvider>)
+createRoot(document.getElementById("root")!).render(<TooltipProvider><Toaster><App /></Toaster></TooltipProvider>)

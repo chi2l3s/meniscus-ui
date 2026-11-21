@@ -8,6 +8,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { useGlassSurface } from "@/lib/use-glass-surface"
 
 function DataTable<TData, TValue>({
   columns, data, filterColumn, pageSize = 10, label = "Data table",
@@ -18,6 +19,7 @@ function DataTable<TData, TValue>({
   pageSize?: number
   label?: string
 }) {
+  const surface = useGlassSurface<HTMLDivElement>(undefined, .75)
   const table = useReactTable({
     data, columns, initialState: { pagination: { pageIndex: 0, pageSize } },
     getCoreRowModel: getCoreRowModel(), getFilteredRowModel: getFilteredRowModel(),
@@ -28,7 +30,7 @@ function DataTable<TData, TValue>({
   return <div className="grid min-w-0 gap-3">
     {column && <Input aria-label={"Filter by "+filterColumn} placeholder={"Filter by "+filterColumn+"…"}
       value={String(column.getFilterValue() ?? "")} onChange={e=>column.setFilterValue(e.target.value)}/>}
-    <div className="rounded-xl border bg-card">
+    <div data-slot="data-table-surface" ref={surface}>
       <Table aria-label={label}>
         <TableHeader>{table.getHeaderGroups().map(group=><TableRow key={group.id}>{group.headers.map(header=>{
           const sort = header.column.getIsSorted()

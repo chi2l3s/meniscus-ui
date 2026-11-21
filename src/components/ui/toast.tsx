@@ -6,6 +6,7 @@ import { Toast as ToastPrimitive } from "@base-ui/react/toast"
 import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
+import { Spinner } from "@/components/ui/spinner"
 import { IconPlaceholder } from "@/lib/icon"
 
 const toast = ToastPrimitive.createToastManager()
@@ -199,17 +200,7 @@ function ToastIcon({ type }: { type: string | undefined }) {
   }
 
   if (type === "loading") {
-    icon = (
-      <IconPlaceholder
-        lucide="Loader2Icon"
-        tabler="IconLoader"
-        hugeicons="Loading03Icon"
-        phosphor="SpinnerIcon"
-        remixicon="RiLoaderLine"
-        className="animate-spin"
-        aria-hidden="true"
-      />
-    )
+    icon = <Spinner aria-hidden="true"/>
   }
 
   if (!icon) {
@@ -244,18 +235,55 @@ function ToastList() {
   ))
 }
 
+function ToastIsland() {
+  const { toasts } = ToastPrimitive.useToastManager()
+  const current = toasts.find(item => item.transitionStatus !== "ending")
+  const content = React.useRef<HTMLDivElement>(null)
+  const [size, setSize] = React.useState({ width: 48, height: 20 })
+
+  React.useLayoutEffect(() => {
+    const element = content.current
+    if (!element) return
+    function measure() {
+      if (!element) return
+      const { width, height } = element.getBoundingClientRect()
+      setSize(previous => previous.width === width && previous.height === height ? previous : { width, height })
+    }
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    measure()
+    return () => observer.disconnect()
+  }, [current?.id])
+
+  return <ToastViewport className="meniscus-island-viewport">
+    <div data-slot="toast-island" data-open={Boolean(current)}
+      style={{ inlineSize: current ? size.width : 48, blockSize: current ? size.height : 20 }}>
+      {toasts.map(item => (
+        <Toast key={item.id} toast={item} data-current={item.id === current?.id}
+          inert={item.id !== current?.id}>
+          <ToastContent ref={item.id === current?.id ? content : undefined}>
+            <ToastIcon type={item.type}/>
+            <div className="meniscus-island-copy"><ToastTitle/><ToastDescription/></div>
+            {item.actionProps && <ToastAction/>}
+            <ToastClose/>
+          </ToastContent>
+        </Toast>
+      ))}
+    </div>
+  </ToastViewport>
+}
+
 function Toaster({
   children,
   toastManager = toast,
+  placement = "island",
   ...props
-}: ToastPrimitive.Provider.Props) {
+}: ToastPrimitive.Provider.Props & { placement?: "island" | "bottom" }) {
   return (
     <ToastProvider toastManager={toastManager} {...props}>
       {children}
       <ToastPortal>
-        <ToastViewport>
-          <ToastList />
-        </ToastViewport>
+        {placement === "island" ? <ToastIsland/> : <ToastViewport><ToastList/></ToastViewport>}
       </ToastPortal>
     </ToastProvider>
   )
