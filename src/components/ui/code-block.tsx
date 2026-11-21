@@ -121,15 +121,7 @@ function CodeBlockCopyButton({
         }}
         {...props}
       >
-        {copied ? (
-          <IconPlaceholder
-            lucide="CheckIcon"
-            tabler="IconCheck"
-            hugeicons="Tick02Icon"
-            phosphor="CheckIcon"
-            remixicon="RiCheckLine"
-          />
-        ) : (
+        <span className="meniscus-copy-icon" aria-hidden="true">
           <IconPlaceholder
             lucide="CopyIcon"
             tabler="IconCopy"
@@ -137,7 +129,14 @@ function CodeBlockCopyButton({
             phosphor="CopyIcon"
             remixicon="RiFileCopyLine"
           />
-        )}
+          <IconPlaceholder
+            lucide="CheckIcon"
+            tabler="IconCheck"
+            hugeicons="Tick02Icon"
+            phosphor="CheckIcon"
+            remixicon="RiCheckLine"
+          />
+        </span>
       </Button>
       <span aria-live="polite" className="sr-only">
         {copied ? "Copied" : ""}

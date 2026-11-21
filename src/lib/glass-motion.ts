@@ -32,7 +32,7 @@ function advance(s: Spring, dt: number) {
 export function motionFactor(element: HTMLElement) {
   const root = element.closest<HTMLElement>("[data-meniscus-motion]")
   const preference = root?.dataset.meniscusMotion
-  if (preference === "reduce" || (preference !== "full" && matchMedia("(prefers-reduced-motion: reduce)").matches)) return 0
+  if (preference === "reduce" || preference === "off" || (preference !== "full" && matchMedia("(prefers-reduced-motion: reduce)").matches)) return 0
   const factor = parseFloat(getComputedStyle(element).getPropertyValue("--meniscus-motion"))
   return Number.isFinite(factor) ? clamp(factor, 0, 2) : 1
 }
@@ -44,20 +44,31 @@ export function useGlassFrames(
 ) {
   const frame = useRef(0)
   const previous = useRef(0)
+  const intensity = useRef(1)
+  const stopWatching = useRef<(() => void) | null>(null)
   const render = useRef(paint)
   const values = useRef(springs)
   useLayoutEffect(() => {
     render.current = paint
     values.current = springs
   })
-  useLayoutEffect(() => () => cancelAnimationFrame(frame.current), [])
+  useLayoutEffect(() => () => {
+    cancelAnimationFrame(frame.current)
+    frame.current = 0
+    stopWatching.current?.()
+    stopWatching.current = null
+  }, [])
   function draw(now: number) {
     frame.current = 0
     const node = element.current
-    if (!node) return
+    if (!node) {
+      stopWatching.current?.()
+      stopWatching.current = null
+      return
+    }
     const elapsed = Math.min(.033, (now - previous.current) / 1000)
     previous.current = now
-    const factor = motionFactor(node)
+    const factor = intensity.current
     let moving = false
     for (const s of values.current) {
       if (factor === 0) follow(s, s.target)
@@ -65,9 +76,29 @@ export function useGlassFrames(
     }
     render.current()
     if (moving) frame.current = requestAnimationFrame(draw)
+    else {
+      stopWatching.current?.()
+      stopWatching.current = null
+    }
   }
   return function invalidate() {
     if (frame.current) return
+    const node = element.current
+    if (!node) return
+    const refresh = () => { intensity.current = motionFactor(node) }
+    refresh()
+    const media = matchMedia("(prefers-reduced-motion: reduce)")
+    const observer = new MutationObserver(refresh)
+    const options = { attributeFilter: ["data-meniscus-motion", "style", "class"] }
+    const root = node.ownerDocument.documentElement
+    const preference = node.closest("[data-meniscus-motion]")
+    observer.observe(root, options)
+    if (preference && preference !== root && preference !== node) observer.observe(preference, options)
+    media.addEventListener("change", refresh)
+    stopWatching.current = () => {
+      observer.disconnect()
+      media.removeEventListener("change", refresh)
+    }
     previous.current = performance.now()
     frame.current = requestAnimationFrame(draw)
   }

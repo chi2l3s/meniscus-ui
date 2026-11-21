@@ -45,7 +45,7 @@ export function useAppearance() {
       const dark = settings.theme === "dark" || (settings.theme==="system" && system.matches)
       const accent = accents[settings.accent]
       root.classList.toggle("dark",dark)
-      root.dataset.meniscusMotion = settings.reduction
+      root.dataset.meniscusMotion = settings.motion === 0 ? "off" : settings.reduction
       root.style.setProperty("--meniscus-pigment",accent[dark?"dark":"light"])
       root.style.setProperty("--primary",accent[dark?"dark":"light"])
       root.style.setProperty("--primary-foreground",accent[dark?"onDark":"onLight"])

@@ -139,6 +139,8 @@
   font-size: .875rem;
   font-weight: 550;
   touch-action: pan-y;
+  transition: opacity calc(120ms * var(--meniscus-motion)) ease-out,
+    color calc(120ms * var(--meniscus-motion)) ease-out;
 }
 .meniscus-tabs-list[data-orientation="vertical"] .meniscus-tabs-trigger { touch-action: pan-x }
 .meniscus-tabs-trigger:not([data-state="active"]) { opacity: .76 }
@@ -286,15 +288,17 @@
 .meniscus-morph-menu[data-state="closed"][data-meniscus-immediate] { animation: none }
 @keyframes meniscus-menu-exit { from { --meniscus-exit: 0 } to { --meniscus-exit: 1 } }
 
-[data-meniscus-motion="reduce"] { --meniscus-press-scale: 1; --meniscus-slider-lift: 1 }
-[data-meniscus-motion="reduce"] *, [data-meniscus-motion="reduce"] *::before, [data-meniscus-motion="reduce"] *::after {
+:is([data-meniscus-motion="reduce"], [data-meniscus-motion="off"]) { --meniscus-motion: 0 !important; --meniscus-press-scale: 1; --meniscus-slider-lift: 1 }
+:is([data-meniscus-motion="reduce"], [data-meniscus-motion="off"]) *, :is([data-meniscus-motion="reduce"], [data-meniscus-motion="off"]) *::before, :is([data-meniscus-motion="reduce"], [data-meniscus-motion="off"]) *::after {
   animation-duration: .001ms !important;
+  animation-iteration-count: 1 !important;
   transition-duration: .001ms !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  :root:not([data-meniscus-motion="full"]) { --meniscus-press-scale: 1; --meniscus-slider-lift: 1 }
+  :root:not([data-meniscus-motion="full"]) { --meniscus-motion: 0 !important; --meniscus-press-scale: 1; --meniscus-slider-lift: 1 }
   :root:not([data-meniscus-motion="full"]) *, :root:not([data-meniscus-motion="full"]) *::before, :root:not([data-meniscus-motion="full"]) *::after {
     animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: .001ms !important;
   }
 }

@@ -7,6 +7,7 @@ import useEmblaCarousel, {
 } from "embla-carousel-react"
 
 import { Button } from "@/components/ui/button"
+import { motionFactor } from "@/lib/glass-motion"
 import { IconPlaceholder } from "@/lib/icon"
 
 type CarouselApi = UseEmblaCarouselType[1]
@@ -68,11 +69,11 @@ function Carousel({
   }, [])
 
   const scrollPrev = React.useCallback(() => {
-    api?.scrollPrev()
+    if (api) api.scrollPrev(motionFactor(api.rootNode()) === 0)
   }, [api])
 
   const scrollNext = React.useCallback(() => {
-    api?.scrollNext()
+    if (api) api.scrollNext(motionFactor(api.rootNode()) === 0)
   }, [api])
 
   const handleKeyDown = React.useCallback(
@@ -100,7 +101,8 @@ function Carousel({
     api.on("select", onSelect)
 
     return () => {
-      api?.off("select", onSelect)
+      api.off("reInit", onSelect)
+      api.off("select", onSelect)
     }
   }, [api, onSelect])
 

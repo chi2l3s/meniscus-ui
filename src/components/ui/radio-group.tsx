@@ -31,6 +31,7 @@ function RadioGroupItem({
       {...props}
     >
       <RadioGroupPrimitive.Indicator
+        forceMount
         data-slot="radio-group-indicator"
         className="absolute inset-0 flex items-center justify-center"
       >

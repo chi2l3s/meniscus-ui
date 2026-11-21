@@ -55,11 +55,12 @@ function Button({
   const Comp = asChild ? Slot.Root : "button"
   const surface = useGlassSurface(ref, .7)
   const glass = variant === "outline" || variant === "secondary"
+  const contact = React.useRef<{ pointerId: number; bounds: DOMRect } | null>(null)
 
   function move(event: React.PointerEvent<HTMLButtonElement>) {
     const button = event.currentTarget
-    if (!button.hasAttribute("data-meniscus-contact")) return
-    const bounds = button.getBoundingClientRect()
+    if (contact.current?.pointerId !== event.pointerId) return
+    const { bounds } = contact.current
     const x = Math.max(-.5, Math.min(.5, (event.clientX - bounds.left) / bounds.width - .5))
     const y = Math.max(-.5, Math.min(.5, (event.clientY - bounds.top) / bounds.height - .5))
     button.style.setProperty("--meniscus-touch-x", `${x * 9}px`)
@@ -67,6 +68,8 @@ function Button({
   }
 
   function release(event: React.PointerEvent<HTMLButtonElement>) {
+    if (contact.current?.pointerId !== event.pointerId) return
+    contact.current = null
     event.currentTarget.removeAttribute("data-meniscus-contact")
   }
 
@@ -82,6 +85,9 @@ function Button({
         const button = event.currentTarget
         if (event.defaultPrevented || event.button !== 0 || !event.isPrimary
           || button.disabled || button.getAttribute("aria-disabled") === "true") return
+        const bounds = button.getBoundingClientRect()
+        if (!bounds.width || !bounds.height) return
+        contact.current = { pointerId: event.pointerId, bounds }
         button.setAttribute("data-meniscus-contact", "")
         move(event)
       }}
