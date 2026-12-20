@@ -25,12 +25,20 @@ The official shadcn CLI builds `public/r/*.json` from `registry.json`. The Vite 
 
 ## Install into another project
 
-Start with a React 19 and Tailwind CSS 4 project. Run `npx shadcn@latest init` if it does not have a `components.json`. Merge this namespace into that file. Use your catalog’s origin if you serve it at a different address.
+Start with React 19 and Tailwind CSS 4. Run `npx shadcn@latest init` if the project has no `components.json`. Install directly from the [public catalog](https://meniscus-ui.vercel.app/#components) in one command.
+
+```sh
+npx shadcn@latest add https://meniscus-ui.vercel.app/r/tabs.json
+```
+
+For coding assistants, share the [agent guide](https://meniscus-ui.vercel.app/AGENTS.md), [component index with exports](https://meniscus-ui.vercel.app/components.json) or [llms.txt](https://meniscus-ui.vercel.app/llms.txt).
+
+Optionally merge this namespace into the project's configuration to use short component names.
 
 ```json
 {
   "registries": {
-    "@meniscus": "http://127.0.0.1:4173/r/{name}.json"
+    "@meniscus": "https://meniscus-ui.vercel.app/r/{name}.json"
   }
 }
 ```
@@ -40,7 +48,7 @@ npx shadcn@latest add @meniscus/switch
 npx shadcn@latest add @meniscus/tabs @meniscus/dropdown-menu
 ```
 
-Each item declares the files and dependencies it needs. Dependencies on other Meniscus components resolve through the same namespace. Shared glass rules are merged into the Tailwind entry stylesheet. For actions that use a portal, define theme variables on the document root so both the trigger and the surface share the palette.
+Each item declares its files and dependencies. Production builds resolve nested registry links to absolute URLs. For self-hosting, set `VITE_REGISTRY_ORIGIN` to the public origin before building. Shared glass rules are merged into the Tailwind entry stylesheet. For portals, define theme variables on the document root so both the trigger and the surface share the palette.
 
 ```tsx
 import { Switch } from "@/components/ui/switch"

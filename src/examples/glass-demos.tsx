@@ -81,7 +81,7 @@ export function MenuDemo({ align = "center", open, onOpenChange, automatic, onIn
   } : undefined
   return <DropdownMenu modal={false} open={open} onOpenChange={onOpenChange}>
     <DropdownMenuTrigger className="specimen-menu" data-meniscus-optical ref={glass} aria-label="Display" title="Display options"><Ellipsis size={20}/></DropdownMenuTrigger>
-    <DropdownMenuContent sideOffset={13} align={align} className={menuClass + " w-56"} aria-label="Display settings"
+    <DropdownMenuContent sideOffset={13} align={align} className={menuClass + " w-56"} aria-label="Display settings" data-lenis-prevent={landing || undefined}
       {...demoFocus}
       onPointerDownCapture={onInteract} onKeyDownCapture={onInteract}>
       <DropdownMenuLabel>Density</DropdownMenuLabel>

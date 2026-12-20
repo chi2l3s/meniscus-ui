@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit",
     "registry:build": "node scripts/registry.mjs && shadcn build",
     "registry:check": "node scripts/check-registry.mjs",
-    "build": "npm run registry:build && vite build",
+    "build": "npm run registry:build && vite build && node scripts/publish-registry.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort"
   },
   "dependencies": {

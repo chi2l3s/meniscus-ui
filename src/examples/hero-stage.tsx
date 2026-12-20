@@ -42,8 +42,10 @@ export function HeroStage({ motion, reduction }: { motion: number; reduction: st
     if (!element || !canPlay || paused || hovered || focused) return
 
     let timer = 0
+    let scrollTimer = 0
     let frame = 0
     let visible = false
+    let scrolling = false
     let remaining = [...actions]
 
     function stop() {
@@ -58,7 +60,7 @@ export function HeroStage({ motion, reduction }: { motion: number; reduction: st
     }
 
     function play() {
-      if (!element || !visible || document.hidden) return
+      if (!element || !visible || scrolling || document.hidden) return
       if (menu.current.open || document.querySelector("dialog:modal")) return schedule()
       if (!remaining.length) remaining = [...actions]
       const [action] = remaining.splice(Math.floor(Math.random() * remaining.length), 1)
@@ -102,17 +104,28 @@ export function HeroStage({ motion, reduction }: { motion: number; reduction: st
 
     function sync() {
       stop()
-      if (visible && !document.hidden) schedule(2400 + Math.random() * 1200)
+      if (visible && !scrolling && !document.hidden) schedule(2400 + Math.random() * 1200)
     }
 
     const intersection = new IntersectionObserver(([entry]) => {
-      visible = entry.intersectionRatio >= .45
+      visible = entry.intersectionRatio >= .6
       sync()
-    }, { threshold: .45 })
+    }, { threshold: .6 })
+    function onScroll() {
+      if (!scrolling) {
+        scrolling = true
+        stop()
+      }
+      clearTimeout(scrollTimer)
+      scrollTimer = window.setTimeout(() => { scrolling = false; sync() }, 160)
+    }
     intersection.observe(element)
+    window.addEventListener("scroll", onScroll, { passive: true })
     document.addEventListener("visibilitychange", sync)
     return () => {
       intersection.disconnect()
+      clearTimeout(scrollTimer)
+      window.removeEventListener("scroll", onScroll)
       document.removeEventListener("visibilitychange", sync)
       stop()
     }

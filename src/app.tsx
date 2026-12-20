@@ -11,6 +11,7 @@ import { NavigationMenu, NavigationMenuItem, NavigationMenuLink, NavigationMenuL
 import { useGlassSurface } from "@/lib/use-glass-surface"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { CodeBlock, CodeBlockActions, CodeBlockContent, CodeBlockCopyButton, CodeBlockHeader, CodeBlockLine, CodeBlockTitle } from "@/components/ui/code-block"
+import { installCommand as install, registryOrigin } from "@/landing/install-command"
 
 const repository = "https://github.com/chi2l3s/meniscus-ui"
 const ShapeGrid = React.lazy(() => import("@/examples/react-bits/ShapeGrid"))
@@ -32,7 +33,6 @@ const exampleNames = new Map(catalog.map(({name}) => {
   return [name, { Component: demoOverrides[name] ?? (loader ? React.lazy(loader) : undefined), code: source[key] ?? manualSource[manualKey] }]
 }))
 const setup = () => JSON.stringify({registries:{"@meniscus": location.origin + "/r/{name}.json"}},null,2)
-const install = (name: string) => "npx shadcn@latest add @meniscus/" + name
 
 function Logo() {
   return <img className="brand-icon" src={import.meta.env.BASE_URL + "meniscus-icon.png"} width="37" height="27" alt=""/>
@@ -155,10 +155,11 @@ function Installation() {
     <div className="page-intro"><h1>Installation</h1><p>Copy individual components into a React 19 project with shadcn/ui and Tailwind CSS 4.</p></div>
     <h2>Initialize shadcn</h2><p>Run this in your project if you don’t already have a <code>components.json</code>.</p>
     <Code value="npx shadcn@latest init" />
-    <h2>Register the namespace</h2><p>Merge this entry into your <code>components.json</code>. The address uses the origin of this catalog.</p>
-    <Code value={setup()} title="components.json" language="json"/>
-    <h2>Add a component</h2><p>The CLI resolves Meniscus dependencies and inserts the shared glass rules into your configured stylesheet.</p>
+    <h2>Add a component</h2><p>Paste a component’s install command into your terminal. The CLI resolves dependencies and adds the shared glass styles.</p>
     <Code value={install("switch")}/>
+    <h2>Optional namespace</h2><p>For short names like <code>@meniscus/switch</code>, merge this entry into your <code>components.json</code>.</p>
+    <Code value={setup()} title="components.json" language="json"/>
+    <h2>Coding agents</h2><p>Share the <a href={registryOrigin + "/llms.txt"}>library guide</a>, <a href={registryOrigin + "/AGENTS.md"}>agent instructions</a> or <a href={registryOrigin + "/components.json"}>component index</a> with your coding assistant.</p>
     <h2>Material settings</h2><p>Set these custom properties on the document root so portaled menus and dialogs inherit the same palette. Choose system, full, or reduced movement using <code>data-meniscus-motion</code>.</p>
     <Code value={'html {\n  --meniscus-pigment: #0088ff;\n  --meniscus-glass: 1;\n  --meniscus-motion: 1;\n}'} title="CSS" language="css"/>
     <p className="docs-links"><a href="https://ui.shadcn.com/docs/registry/namespace">shadcn namespaces <ArrowUpRight size={14}/></a>
@@ -222,7 +223,7 @@ function ComponentPage({ name }: { name: string }) {
       </PreviewBoundary>
     </div> : <ExampleSource load={name === "tabs" ? undefined : example?.code} snippet={syntax}/>}
     <section className="component-install">
-      <h2>Installation</h2><p>Configure <a href="#installation">the registry namespace</a>, then run the CLI.</p>
+      <h2>Installation</h2><p>Run in a project with <a href="#installation">shadcn configured</a>.</p>
       <Code value={install(name)}/>
     </section>
     <nav className="component-neighbors" aria-label="Adjacent components">
@@ -313,7 +314,7 @@ export function App() {
               </svg>
             </button>
           </PopoverTrigger>
-          <PopoverContent className="mobile-navigation" aria-label="Browse documentation" align="end" sideOffset={12} collisionPadding={12}
+          <PopoverContent className="mobile-navigation" aria-label="Browse documentation" align="end" sideOffset={12} collisionPadding={12} data-lenis-prevent
             onCloseAutoFocus={event => { if (dialog.current?.open) event.preventDefault() }}>
             <DocumentationLinks route={route} current={current} openSearch={openSearch} onNavigate={() => setNavigation(false)} />
           </PopoverContent>
