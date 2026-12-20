@@ -29,16 +29,23 @@ const owner = new Map(Array.from(manifest.values()).flatMap(item=>item.files.map
   resolve(f.path).replace(/\.[^.]+$/,""),item.name,
 ])))
 const descriptions = new Map(catalog.map(item=>[item.name,item]))
-function asRegistryCss(parent) {
-  const css = {}
+// The shadcn CSS importer expects full selectors inside top-level at-rules.
+// Expand nested selectors before serialization so the CLI preserves states.
+function asRegistryCss(parent, css = {}, selector = "") {
   for (const node of parent.nodes) {
     if (node.type === "comment") continue
     if (node.type === "decl") {
-      css[node.prop] = node.value + (node.important ? " !important" : "")
+      const declarations = selector ? (css[selector] ??= {}) : css
+      declarations[node.prop] = node.value + (node.important ? " !important" : "")
       continue
     }
-    const key = node.type === "rule" ? node.selector : `@${node.name}${node.params ? " "+node.params : ""}`
-    css[key] = { ...css[key], ...(node.nodes ? asRegistryCss(node) : {}) }
+    if (node.type === "rule") {
+      const resolved = selector ? node.selector.replaceAll("&", selector) : node.selector
+      asRegistryCss(node, css, resolved)
+    } else if (node.type === "atrule") {
+      const key = `@${node.name}${node.params ? " "+node.params : ""}`
+      asRegistryCss(node, css[key] ??= {}, selector)
+    }
   }
   return css
 }
