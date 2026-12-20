@@ -33,7 +33,14 @@ npx shadcn@latest add https://meniscus-ui.vercel.app/r/tabs.json
 
 For coding assistants, share the [agent guide](https://meniscus-ui.vercel.app/AGENTS.md), [component index with exports](https://meniscus-ui.vercel.app/components.json) or [llms.txt](https://meniscus-ui.vercel.app/llms.txt).
 
-Optionally merge this namespace into the project's configuration to use short component names.
+To use short component names before directory approval, run this once per project. The CLI writes the namespace configuration for you.
+
+```sh
+npx shadcn@latest registry add "@meniscus=https://meniscus-ui.vercel.app/r/{name}.json"
+npx shadcn@latest add @meniscus/tabs
+```
+
+Equivalent configuration in `components.json`:
 
 ```json
 {
@@ -77,6 +84,10 @@ Buttons and text fields use a 44 CSS pixel default control height. Larger action
 - **Toast.** Mount `<Toaster />` once near the application root. The top island groups active notifications in a scrollable list, newest first. Each notification has its own dismissal timer, close button and optional action. Set `data: { islandSize: "small" }` to choose a standalone toast size of `small`, `medium` or `large`. Set `placement="bottom"` to use the stacked presentation.
 - **Scroll Area and Sidebar.** Scroll Area supports vertical, horizontal, and two-axis scrolling. Pass `contained` to `SidebarProvider` to keep the sidebar within its layout.
 - Reduced motion takes precedence over springs and transition duration. Increased contrast and reduced transparency make glass surfaces opaque.
+
+## License
+
+Meniscus UI's original code is available under the [MIT License](./LICENSE). Adapted shadcn code retains its [MIT notice](./LICENSE.shadcn.md). The React Bits ShapeGrid background in the documentation site has [separate terms](./public/react-bits-license.txt) and is excluded from the component registry.
 
 ## Sources
 
