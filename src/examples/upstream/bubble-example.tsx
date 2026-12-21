@@ -1,5 +1,6 @@
 "use client"
 
+import { glassContact } from "@/lib/glass-contact"
 import * as React from "react"
 import { toast } from "sonner"
 
@@ -484,12 +485,12 @@ function BubbleButtonLinks() {
         </Bubble>
         <Bubble variant="secondary">
           <BubbleContent asChild>
-            <button type="button">This one is a button you can click.</button>
+            <button {...glassContact} type="button">This one is a button you can click.</button>
           </BubbleContent>
         </Bubble>
         <Bubble variant="muted">
           <BubbleContent asChild>
-            <button type="button">
+            <button {...glassContact} type="button">
               You can also do tinted buttons. Even ones that are multilines.
             </button>
           </BubbleContent>
@@ -504,7 +505,7 @@ function BubbleButtonLinks() {
           {quickReplies.map((reply) => (
             <Bubble key={reply.label} variant="outline" align="end">
               <BubbleContent asChild className="border-dashed border-primary">
-                <button type="button" onClick={() => toast(reply.message)}>
+                <button {...glassContact} type="button" onClick={() => toast(reply.message)}>
                   {reply.label}
                 </button>
               </BubbleContent>

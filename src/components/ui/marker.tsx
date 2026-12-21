@@ -1,3 +1,6 @@
+"use client"
+
+import { glassContact } from "@/lib/glass-contact"
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
@@ -30,7 +33,7 @@ function Marker({
 
   return (
     <Comp
-      data-slot="marker"
+      {...(asChild || props.onClick ? glassContact : {})} data-slot="marker"
       data-variant={variant}
       className={cn(markerVariants({ variant, className }))}
       {...props}

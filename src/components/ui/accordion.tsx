@@ -1,5 +1,8 @@
 "use client"
 
+import { glassContact } from "@/lib/glass-contact"
+
+import { useGlassSurface } from "@/lib/use-glass-surface"
 import * as React from "react"
 import { cn } from "cn"
 import { Accordion as AccordionPrimitive } from "radix-ui"
@@ -7,11 +10,13 @@ import { Accordion as AccordionPrimitive } from "radix-ui"
 import { IconPlaceholder } from "@/lib/icon"
 
 function Accordion({
-  className,
+  ref, className,
   ...props
 }: React.ComponentProps<typeof AccordionPrimitive.Root>) {
+  const glass = useGlassSurface<HTMLDivElement>(ref)
   return (
     <AccordionPrimitive.Root
+      ref={glass}
       data-slot="accordion"
       className={cn("flex w-full flex-col", className)}
       {...props}
@@ -40,7 +45,7 @@ function AccordionTrigger({
   return (
     <AccordionPrimitive.Header className="flex">
       <AccordionPrimitive.Trigger
-        data-slot="accordion-trigger"
+        {...glassContact} data-slot="accordion-trigger"
         className={cn(
           "group/accordion-trigger relative flex flex-1 items-start justify-between rounded-lg border border-transparent py-2.5 text-left text-sm font-medium transition-[color,background-color,border-color,opacity,transform] outline-none hover:underline disabled:pointer-events-none disabled:opacity-50 **:data-[slot=accordion-trigger-icon]:ml-auto **:data-[slot=accordion-trigger-icon]:size-4 **:data-[slot=accordion-trigger-icon]:text-muted-foreground",
           className
@@ -65,10 +70,12 @@ function AccordionTrigger({
 function AccordionContent({
   className,
   children,
-  ...props
+  ref, ...props
 }: React.ComponentProps<typeof AccordionPrimitive.Content>) {
+  const surface=useGlassSurface(ref)
   return (
     <AccordionPrimitive.Content
+      ref={surface}
       data-slot="accordion-content"
       className="overflow-hidden text-sm data-open:animate-accordion-down data-closed:animate-accordion-up"
       {...props}

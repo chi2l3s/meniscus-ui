@@ -1,5 +1,7 @@
 "use client"
 
+import { glassContact } from "@/lib/glass-contact"
+
 import { useGlassSurface } from "@/lib/use-glass-surface"
 import * as React from "react"
 import { cn } from "cn"
@@ -15,7 +17,7 @@ function HoverCardTrigger({
   ...props
 }: React.ComponentProps<typeof HoverCardPrimitive.Trigger>) {
   return (
-    <HoverCardPrimitive.Trigger data-slot="hover-card-trigger" {...props} />
+    <HoverCardPrimitive.Trigger {...glassContact} data-slot="hover-card-trigger" {...props} />
   )
 }
 

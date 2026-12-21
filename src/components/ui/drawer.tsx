@@ -1,5 +1,7 @@
 "use client"
 
+import { glassContact } from "@/lib/glass-contact"
+
 import { useGlassSurface } from "@/lib/use-glass-surface"
 import * as React from "react"
 import { cn } from "cn"
@@ -14,7 +16,7 @@ function Drawer({
 function DrawerTrigger({
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.Trigger>) {
-  return <DrawerPrimitive.Trigger data-slot="drawer-trigger" {...props} />
+  return <DrawerPrimitive.Trigger {...glassContact} data-slot="drawer-trigger" {...props} />
 }
 
 function DrawerPortal({

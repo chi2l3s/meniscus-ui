@@ -1,3 +1,7 @@
+"use client"
+
+import { glassContact } from "@/lib/glass-contact"
+
 import * as React from "react"
 import { cn } from "cn"
 
@@ -53,7 +57,7 @@ function PaginationLink({
     >
       <a
         aria-current={isActive ? "page" : undefined}
-        data-slot="pagination-link"
+        {...glassContact} data-slot="pagination-link"
         data-active={isActive}
         {...props}
       />

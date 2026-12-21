@@ -119,7 +119,7 @@ button:where(:not(:disabled)), summary { cursor: pointer; }
 .catalog-secondary:hover { border-color: var(--primary); }
 .hero-stage, .optical-demo {
   position: relative; isolation: isolate; border-radius: 25px;
-  --meniscus-surface: #1b2c42; --meniscus-ink-color: #f0f8ff; --meniscus-track: #737e8b;
+  --meniscus-surface: #1b2c42; --meniscus-ink-color: #f0f8ff; --meniscus-track: #ebebf5;
   --meniscus-edge: #ffffff80; --meniscus-seam: #ddf1ff44;
   --meniscus-rim-top: #ffffff63; --meniscus-rim-side: #ffffff18; --meniscus-rim-bottom: #ffffff26;
   --meniscus-pane: color-mix(in srgb, var(--meniscus-surface) var(--meniscus-fill), transparent);
@@ -177,7 +177,7 @@ button:where(:not(:disabled)), summary { cursor: pointer; }
   box-shadow: inset 0 0 0 .75px var(--meniscus-rim-side), inset 0 1px 1px -.5px var(--meniscus-rim-top);
 }
 .specimen-menu:hover { color: #fff; }
-.specimen-popover { color: #f6fbff; --meniscus-ink-color: #f6fbff; text-shadow: 0 1px 3px #0b1c32, 0 0 6px #0b1c32; }
+.specimen-popover { --meniscus-panel: rgb(26 26 26 / 70%); color: #f6fbff; --meniscus-ink-color: #f6fbff; text-shadow: 0 1px 3px #0b1c32, 0 0 6px #0b1c32; }
 .specimen-popover [data-slot="dropdown-menu-radio-item"] { padding-inline-start: 1rem; }
 .specimen-popover [data-slot="dropdown-menu-label"] { padding: 4px 10px; color: #d7ecff; }
 .specimen-popover [data-slot="dropdown-menu-separator"] { background: #d7ecff54; }
@@ -356,8 +356,8 @@ button:where(:not(:disabled)), summary { cursor: pointer; }
 .site-footer { margin-top: 38px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; gap: 12px; padding-top: 14px; font-size: .73rem; color: var(--muted-foreground); }
 .site-footer a { font-weight: 660; }
 .appearance-panel {
-  width: min(292px,calc(100vw - 26px)); position: absolute; top: calc(100% + .55rem); right: 0;
-  padding: 14px; color: var(--foreground); background: var(--meniscus-pane); backdrop-filter: blur(25px) saturate(1.4);
+  width: min(292px,calc(100vw - 26px)); max-height: calc(100dvh - 100px); overflow-y: auto; overscroll-behavior: contain; transform-origin: top right; position: absolute; top: calc(100% + .55rem); right: 0;
+  padding: 14px; color: var(--foreground); background: var(--meniscus-pane); backdrop-filter: var(--meniscus-refraction,blur(0px)) blur(calc(16px * var(--meniscus-glass))) saturate(1.35);
   border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 14px 43px #23142e36;
 }
 .appearance-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 11px; }

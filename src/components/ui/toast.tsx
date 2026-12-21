@@ -1,6 +1,9 @@
 "use client"
 
+import { glassContact } from "@/lib/glass-contact"
+
 import { useGlassSurface } from "@/lib/use-glass-surface"
+import { Spring, clamp } from "@/lib/motion-spring"
 import { motionFactor } from "@/lib/glass-motion"
 import * as React from "react"
 import { Toast as ToastPrimitive } from "@base-ui/react/toast"
@@ -11,7 +14,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { IconPlaceholder } from "@/lib/icon"
 
 const toast = ToastPrimitive.createToastManager()
-const islandDuration = 280
+
 type IslandRowPosition = { top: number; width: number }
 
 function ToastProvider({ ...props }: ToastPrimitive.Provider.Props) {
@@ -107,7 +110,7 @@ function ToastAction({
 }: ToastPrimitive.Action.Props) {
   return (
     <ToastPrimitive.Action
-      data-slot="toast-action"
+      {...glassContact} data-slot="toast-action"
       render={render}
       className={cn("shrink-0", className)}
       {...props}
@@ -123,7 +126,7 @@ function ToastClose({
 }: ToastPrimitive.Close.Props) {
   return (
     <ToastPrimitive.Close
-      data-slot="toast-close"
+      {...glassContact} data-slot="toast-close"
       aria-label="Close toast"
       render={render}
       className={cn(
@@ -246,6 +249,8 @@ function ToastIsland() {
   const island = React.useRef<HTMLDivElement>(null)
   const content = React.useRef<HTMLDivElement>(null)
   const surface = useGlassSurface(island, 1.25)
+  const rows = React.useRef(new WeakMap<HTMLElement,Spring>())
+  const dimensions = React.useRef<{width: Spring; height: Spring; opacity: Spring} | null>(null)
   const positions = React.useRef(new Map<HTMLElement, IslandRowPosition>())
 
   const layout = React.useCallback(() => {
@@ -254,8 +259,26 @@ function ToastIsland() {
     if (!shell || !list) return
     const next = new Map<HTMLElement, IslandRowPosition>()
     const previous = positions.current
-    const duration = islandDuration * motionFactor(shell)
-    const easing = getComputedStyle(shell).getPropertyValue("--island-ease").trim() || "ease-out"
+    const animate = motionFactor(shell) > 0
+    // Layout changes once per target. Counter-scale the content so only the rim
+    // stretches while the island grows, even if a second toast arrives mid-flight.
+    if (!dimensions.current) {
+      const paint = () => {
+        if (!dimensions.current || !shell.isConnected) return
+        const {width,height,opacity} = dimensions.current
+        const sx = Math.max(.01, width.value / width.target)
+        const sy = Math.max(.01, height.value / height.target)
+        shell.style.transform = "scale(" + sx + "," + sy + ")"
+        list.style.transform = "scale(" + 1/sx + "," + 1/sy + ")"
+        shell.style.opacity = String(clamp(opacity.value))
+        shell.style.willChange = width.moving || height.moving ? "transform, opacity" : ""
+      }
+      dimensions.current = {
+        width:new Spring(48,"toggle",paint,shell),
+        height:new Spring(20,"toggle",paint,shell),
+        opacity:new Spring(0,"fade",paint,shell)
+      }
+    }
 
     // Closing rows leave the layout immediately and keep their last position
     // while Base UI finishes the exit.
@@ -265,8 +288,9 @@ function ToastIsland() {
       const ending = row.hasAttribute("data-ending")
       if (!ending) row.dataset.layout = list.dataset.grouped === "true" ? "grouped" : "single"
       if (ending && old) {
-        const offset = displayedRowOffset(row)
-        row.getAnimations().forEach(animation => animation.cancel())
+        const offset = rows.current.get(row)?.value ?? 0
+        rows.current.get(row)?.snap(0)
+        row.style.transform = ""
         row.style.setProperty("--island-exit-top", `${old.top + offset}px`)
         row.style.setProperty("--island-exit-width", `${old.width}px`)
       }
@@ -279,27 +303,35 @@ function ToastIsland() {
       bottom = Math.max(bottom, top + row.offsetHeight)
       const old = previous.get(row)
       next.set(row, { top, width: row.offsetWidth })
-      if (!old || (old.top === top && duration)) continue
-      const offset = old.top + displayedRowOffset(row) - top
-      row.getAnimations().forEach(animation => animation.cancel())
-      if (duration && Math.abs(offset) > .5) {
-        row.animate(
-          [{ transform: `translateY(${offset}px)` }, { transform: "none" }],
-          { duration, easing, fill: "backwards" },
-        )
+      if (!old || old.top === top) continue
+      let shift = rows.current.get(row)
+      if (!shift) {
+        const channel = new Spring(0, "toggle", () => {
+          row.style.transform = channel.moving ? "translateY("+channel.value+"px)" : ""
+        },row)
+        shift = channel
+        rows.current.set(row,channel)
       }
+      shift.value += old.top - top
+      if (animate) shift.to(0,"toggle")
+      else shift.snap(0)
+      shift.paint?.(performance.now())
     }
     positions.current = next
     shell.toggleAttribute("data-scrollable", bottom > list.clientHeight)
 
-    if (shell.dataset.open === "true") {
-      const { width, height } = list.getBoundingClientRect()
-      shell.style.inlineSize = `${width}px`
-      shell.style.blockSize = `${height}px`
-    } else {
-      shell.style.removeProperty("inline-size")
-      shell.style.removeProperty("block-size")
+    const visible = shell.dataset.open === "true"
+    const width = visible ? Math.max(1,list.offsetWidth) : 48
+    const height = visible ? Math.max(1,list.offsetHeight) : 20
+    const channels=dimensions.current
+    shell.style.inlineSize = width+"px"
+    shell.style.blockSize = height+"px"
+    for(const [spring,target] of [[channels.width,width],[channels.height,height]] as const) {
+      if(animate)spring.to(target,visible ? "toggle" : "dismiss")
+      else spring.snap(target)
     }
+    channels.opacity.to(+visible,visible?"shade":"fade")
+    channels.width.paint?.(performance.now())
   }, [])
 
   React.useLayoutEffect(() => {
@@ -315,8 +347,7 @@ function ToastIsland() {
   }, [layout, open])
 
   return <ToastViewport className="meniscus-island-viewport">
-    <div ref={surface} data-slot="toast-island" data-open={open}
-      style={{ "--island-duration": `${islandDuration}ms` } as React.CSSProperties}>
+    <div ref={surface} data-slot="toast-island" data-open={open}>
       <div className="meniscus-island-scroll">
         <div ref={content} className="meniscus-island-messages" data-grouped={grouped}>
           {toasts.map(item => {
@@ -342,11 +373,6 @@ function ToastIsland() {
       </div>
     </div>
   </ToastViewport>
-}
-
-function displayedRowOffset(row: HTMLElement) {
-  const { transform } = getComputedStyle(row)
-  return transform === "none" ? 0 : new DOMMatrixReadOnly(transform).m42
 }
 
 function Toaster({

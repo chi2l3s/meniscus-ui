@@ -3,6 +3,15 @@ import { basename, dirname, resolve } from "node:path"
 import postcss from "postcss"
 import ts from "typescript"
 
+// Ship the same oscillator and velocity sampler to the standalone motion lab.
+for (const name of ["spring", "tokens"]) {
+  const source = await readFile("src/lib/motion-" + name + ".ts", "utf8")
+  const js = ts.transpileModule(source, { compilerOptions: {
+    target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext
+  }}).outputText.replaceAll("@/lib/motion-tokens", "./tokens.js")
+  await writeFile("public/motion/" + name + ".js", "// Generated from src/lib/motion-" + name + ".ts\n" + js)
+}
+
 const readJson = async path => JSON.parse(await readFile(path,"utf8"))
 const upstream = await readJson("scripts/upstream.json")
 const lock = await readJson("package-lock.json")
@@ -13,7 +22,7 @@ const ui = name => file("components/ui/" + name + ".tsx","ui")
 const extras = [
   { name: "glass", type: "registry:style" },
   { name: "icon", type: "registry:lib", files: [file("lib/icon.tsx","lib")] },
-  { name: "glass-motion", type: "registry:lib", files: [lib("glass-motion")] },
+  { name: "glass-motion", type: "registry:lib", files: [lib("glass-motion"),lib("motion-tokens"),lib("motion-spring"),lib("glass-contact"),lib("glass-panel")] },
   { name: "glass-refraction", type: "registry:lib", files: [lib("glass-refraction"),lib("use-glass-surface")] },
   ...["data-table","date-picker","typography"].map(name=>({name,type:"registry:ui",files:[ui(name)]})),
 ]

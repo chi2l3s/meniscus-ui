@@ -1,5 +1,7 @@
 "use client"
 
+import { glassContact } from "@/lib/glass-contact"
+
 import * as React from "react"
 import { type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
@@ -15,7 +17,7 @@ const ToggleGroupContext = React.createContext<
 >({
   size: "default",
   variant: "default",
-  spacing: 2,
+  spacing: 1,
   orientation: "horizontal",
 })
 
@@ -23,7 +25,7 @@ function ToggleGroup({
   className,
   variant,
   size,
-  spacing = 2,
+  spacing = 1,
   orientation = "horizontal",
   children,
   ...props
@@ -67,7 +69,7 @@ function ToggleGroupItem({
 
   return (
     <ToggleGroupPrimitive.Item
-      data-slot="toggle-group-item"
+      {...glassContact} data-slot="toggle-group-item"
       data-variant={context.variant || variant}
       data-size={context.size || size}
       data-spacing={context.spacing}

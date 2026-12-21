@@ -1,3 +1,6 @@
+"use client"
+
+import { useGlassSurface } from "@/lib/use-glass-surface"
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
@@ -19,12 +22,14 @@ const alertVariants = cva(
 )
 
 function Alert({
-  className,
+  ref, className,
   variant,
   ...props
 }: React.ComponentProps<"div"> & VariantProps<typeof alertVariants>) {
+  const glass = useGlassSurface<HTMLDivElement>(ref)
   return (
     <div
+      ref={glass}
       data-slot="alert"
       role="alert"
       className={cn(alertVariants({ variant }), className)}

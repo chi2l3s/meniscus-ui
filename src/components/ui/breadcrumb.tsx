@@ -1,3 +1,7 @@
+"use client"
+
+import { glassContact } from "@/lib/glass-contact"
+
 import * as React from "react"
 import { cn } from "cn"
 import { Slot } from "radix-ui"
@@ -49,7 +53,7 @@ function BreadcrumbLink({
 
   return (
     <Comp
-      data-slot="breadcrumb-link"
+      {...glassContact} data-slot="breadcrumb-link"
       className={cn("transition-colors hover:text-foreground", className)}
       {...props}
     />

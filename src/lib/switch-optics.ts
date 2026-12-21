@@ -1,6 +1,6 @@
 import { clamp, mix, smoothstep } from "@/lib/glass-motion"
 
-const width = 79
+const width = 92
 const height = 46
 type RGB = [number, number, number]
 type RGBA = [number, number, number, number]
@@ -49,12 +49,12 @@ export function createSwitchOptics(canvas: HTMLCanvasElement) {
     const end = rgb(on)
     const pigment = start.map((channel,i) => mix(channel,end[i],tint)) as RGB
     const surface = rgb(glass)
-    const center = (width-51)/2 + 16 + 19*clamp(position,-.06,1.06)
-    const halfW = (26+20*lift)/2
-    const halfH = (25+11*lift)/2
+    const center = width/2 + (22 + 6*lift)*(clamp(position,-.06,1.06) - .5)
+    const halfW = (38+20*lift)/2
+    const halfH = (24+14*lift)/2
     const refraction = clamp(lift*intensity,0,1.2)
     function track(x: number, y: number): RGBA {
-      const alpha = coverage(capsule(x-width/2, y-height/2, 25.5, 15.5))
+      const alpha = coverage(capsule(x-width/2, y-height/2, 32, 14)) * mix(.3, 1, clamp(tint))
       return [pigment[0]*alpha, pigment[1]*alpha, pigment[2]*alpha, alpha]
     }
     const stops: RGBA[] = [[1,1,1,.46], [...pigment,.36], [0,0,0,.43], [...pigment,.77]]
@@ -69,7 +69,7 @@ export function createSwitchOptics(canvas: HTMLCanvasElement) {
         const distance = capsule(dx,dy,halfW,halfH)
         const lens = coverage(distance)
         const i = (row*image.width+column)*4
-        if (lens === 0 && (Math.abs(y-height/2) > 16 || Math.abs(x-width/2) > 26)) {
+        if (lens === 0 && (Math.abs(y-height/2) > 16 || Math.abs(x-width/2) > 33)) {
           image.data[i+3] = 0
           continue
         }

@@ -1,3 +1,6 @@
+"use client"
+
+import { glassContact } from "@/lib/glass-contact"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import { Slot } from "radix-ui"
@@ -46,7 +49,7 @@ function ButtonGroupText({
 
   return (
     <Comp
-      data-slot="button-group-text"
+      {...(asChild || props.onClick ? glassContact : {})} data-slot="button-group-text"
       className={cn(
         "flex items-center gap-2 rounded-full border bg-muted px-4 text-sm font-medium [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
         className

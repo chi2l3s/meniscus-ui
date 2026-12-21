@@ -1,65 +1,20 @@
 import { clamp, mix } from "@/lib/glass-motion"
 
-type Point = [number, number]
-
-/**
- * Rotate into the space where the menu opens down. The return path is one
- * clockwise outline, so the drop and the vessel share the same rim and clip.
- */
-export function menuContour(panel: DOMRect, anchor: DOMRect, progress: number, side: string, offset = 0, dropEnabled = true) {
-  const toLocal = (x: number, y: number): Point => {
-    switch (side) {
-      case "top": return [-x,-y]
-      case "right": return [-y,x]
-      case "left": return [y,-x]
-      default: return [x,y]
-    }
-  }
-  const toPanel = (x: number, y: number): Point => {
-    switch (side) {
-      case "top": return [-x,-y]
-      case "right": return [y,-x]
-      case "left": return [-y,x]
-      default: return [x,y]
-    }
-  }
-  const box = (rect: DOMRect) => {
-    const a = toLocal(rect.left-panel.left,rect.top-panel.top)
-    const b = toLocal(rect.right-panel.left,rect.bottom-panel.top)
-    return { l:Math.min(a[0],b[0]), r:Math.max(a[0],b[0]), t:Math.min(a[1],b[1]), b:Math.max(a[1],b[1]) }
-  }
-  const from = box(anchor)
-  const to = box(panel)
-  const p = clamp(progress,0,1.075)
-  const left = mix(from.l,to.l,p)
-  const right = mix(from.r,to.r,p)
-  const top = mix(from.t,to.t,p)
-  const bottom = mix(from.b,to.b,p)
-  const triggerRadius = Math.min(from.r-from.l,from.b-from.t)/2
-  const radius = Math.min((right-left)/2,(bottom-top)/2,mix(triggerRadius,27,clamp(p)))
-  const point = (x: number,y: number) => toPanel(x,y).map(value=>Math.round((value+offset)*100)/100).join(" ")
-
-  const anchorX = (from.l+from.r)/2
-  const anchorY = (from.t+from.b)/2
-  const gap = top-anchorY
-  const drop = triggerRadius*.68*clamp((p-.26)/.53)
-  const room = (right-left)/2-radius
-  const spread = Math.min(drop*.98,room*.92)
-  const neckX = clamp(anchorX,left+radius+spread,right-radius-spread)
-  const neckY = mix(anchorY,top,.65)
-  const circle = Math.min(drop,Math.max(0,gap*.84))
-  const shoulder = circle*.56
-  const joinY = anchorY+circle*.829
-  const connected = dropEnabled && circle>.85 && spread>.85
-  const topEdge = connected
-    ? `L ${point(neckX-spread,top)}
-       C ${point(neckX-spread*.42,top)} ${point(anchorX-shoulder*.42,neckY)} ${point(anchorX-shoulder,joinY)}
-       A ${circle.toFixed(2)} ${circle.toFixed(2)} 0 1 1 ${point(anchorX+shoulder,joinY)}
-       C ${point(anchorX+shoulder*.42,neckY)} ${point(neckX+spread*.42,top)} ${point(neckX+spread,top)}`
-    : ""
-  return `M ${point(left+radius,top)} ${topEdge}
-    L ${point(right-radius,top)} Q ${point(right,top)} ${point(right,top+radius)}
-    L ${point(right,bottom-radius)} Q ${point(right,bottom)} ${point(right-radius,bottom)}
-    L ${point(left+radius,bottom)} Q ${point(left,bottom)} ${point(left,bottom-radius)}
-    L ${point(left,top+radius)} Q ${point(left,top)} ${point(left+radius,top)} Z`.replace(/\s+/g," ")
+// Interpolate the four edges together. The edge shared with the trigger stays fixed.
+export function menuContour(panel: DOMRect, anchor: DOMRect, progress: number, bleed: number, side: string, stretch: number) {
+  const p = clamp(progress, 0, 1.012)
+  // Flex only the glass edges. Text remains upright and at native resolution.
+  const horizontal = side === "left" || side === "right"
+  const dx = horizontal ? stretch : -stretch * .7
+  const dy = horizontal ? -stretch * .7 : stretch
+  const x = mix(anchor.left - panel.left, 0, p) - dx * (horizontal ? Number(side === "left") : .5)
+  const y = mix(anchor.top - panel.top, 0, p) - dy * (horizontal ? .5 : Number(side === "top"))
+  const w = mix(anchor.width, panel.width, p) + dx
+  const h = mix(anchor.height, panel.height, p) + dy
+  const r = Math.min(w / 2, h / 2, mix(Math.min(anchor.width, anchor.height) / 2, 34, clamp(p)))
+  const arc = 'A' + r + ' ' + r + ' 0 0 1 '
+  const path = `M${x+r} ${y}H${x+w-r}${arc}${x+w} ${y+r}V${y+h-r}${arc}${x+w-r} ${y+h}H${x+r}${arc}${x} ${y+h-r}V${y+r}${arc}${x+r} ${y}Z`
+  const inset = (pad: number) =>
+    `inset(${y+pad}px ${panel.width-x-w+pad}px ${panel.height-y-h+pad}px ${x+pad}px round ${r}px)`
+  return { path, clip: inset(0), material: inset(bleed) }
 }

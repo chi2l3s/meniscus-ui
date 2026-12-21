@@ -1,5 +1,8 @@
 "use client"
 
+import { glassContact } from "@/lib/glass-contact"
+
+import { useGlassSurface } from "@/lib/use-glass-surface"
 import * as React from "react"
 import { Questionnaire as QuestionnairePrimitive } from "@shadcn/react/questionnaire"
 import { cn } from "cn"
@@ -8,11 +11,13 @@ import { buttonVariants, type Button } from "@/components/ui/button"
 import { IconPlaceholder } from "@/lib/icon"
 
 function Questionnaire({
-  className,
+  ref, className,
   ...props
 }: React.ComponentProps<typeof QuestionnairePrimitive.Root>) {
+  const glass = useGlassSurface<HTMLFormElement>(ref)
   return (
     <QuestionnairePrimitive.Root
+      ref={glass}
       data-slot="questionnaire"
       className={cn("flex w-full min-w-0 flex-col gap-4", className)}
       {...props}
@@ -104,7 +109,7 @@ function QuestionnaireChoice({
 }: React.ComponentProps<typeof QuestionnairePrimitive.Choice>) {
   return (
     <QuestionnairePrimitive.Choice
-      data-slot="questionnaire-choice"
+      {...glassContact} data-slot="questionnaire-choice"
       className={cn(
         "group/questionnaire-choice relative flex min-h-11 cursor-pointer items-start gap-2.5 rounded-lg border border-input bg-transparent px-3 py-2.5 text-start text-sm transition-colors outline-none select-none hover:bg-muted/50 has-[>input:focus-visible]:border-ring data-invalid:border-destructive dark:bg-input/20 data-checked:border-primary/40 data-checked:bg-muted dark:data-checked:bg-muted",
         "data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-disabled:opacity-50",

@@ -1,9 +1,15 @@
+"use client"
+
+import { useGlassSurface } from "@/lib/use-glass-surface"
+
 import * as React from "react"
 import { cn } from "cn"
 
-function Input({ className, type, ...props }: React.ComponentProps<"input">) {
+function Input({ className, type, ref, ...props }: React.ComponentProps<"input">) {
+  const surface = useGlassSurface(ref)
   return (
     <input
+      ref={surface}
       type={type}
       data-slot="input"
       className={cn(

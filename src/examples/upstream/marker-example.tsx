@@ -1,5 +1,6 @@
 "use client"
 
+import { glassContact } from "@/lib/glass-contact"
 import { toast } from "sonner"
 
 import {
@@ -93,7 +94,7 @@ function MarkerExample() {
         </a>
       </Marker>
       <Marker asChild>
-        <button
+        <button {...glassContact}
           onClick={() => toast("You clicked the button")}
           className="transition-colors hover:text-foreground"
         >

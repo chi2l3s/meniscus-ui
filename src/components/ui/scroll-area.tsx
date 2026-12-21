@@ -1,11 +1,12 @@
 "use client"
 
+import { useGlassSurface } from "@/lib/use-glass-surface"
 import * as React from "react"
 import { cn } from "cn"
 import { ScrollArea as ScrollAreaPrimitive } from "radix-ui"
 
 function ScrollArea({
-  className,
+  ref, className,
   children,
   orientation = "vertical",
   viewportClassName,
@@ -16,8 +17,10 @@ function ScrollArea({
   viewportClassName?: string
   viewportAsChild?: boolean
 }) {
+  const glass = useGlassSurface<HTMLDivElement>(ref)
   return (
     <ScrollAreaPrimitive.Root
+      ref={glass}
       data-slot="scroll-area"
       className={cn("meniscus-scroll-area relative", className)}
       {...props}

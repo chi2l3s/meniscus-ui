@@ -1,3 +1,4 @@
+import { glassContact } from "@/lib/glass-contact"
 import * as React from "react"
 import {
   ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, ChevronRight, Command, FileCode2,
@@ -123,7 +124,7 @@ function SearchDialog({ dialog }: { dialog: React.RefObject<HTMLDialogElement | 
             }
             if (e.key==="Enter" && visible[index]) go(visible[index].name)
           }}/>
-        <button aria-label="Close search" onClick={()=>dialog.current?.close()}><X size={18}/></button>
+        <button {...glassContact} aria-label="Close search" onClick={()=>dialog.current?.close()}><X size={18}/></button>
       </div>
       <ScrollArea viewportAsChild className="search-scroll">
       <div className="search-results" id="search-results" role="listbox" aria-label="Matching components">
@@ -161,7 +162,7 @@ function Installation() {
     <Code value={setup()} title="components.json" language="json"/>
     <h2>Coding agents</h2><p>Share the <a href={registryOrigin + "/llms.txt"}>library guide</a>, <a href={registryOrigin + "/AGENTS.md"}>agent instructions</a> or <a href={registryOrigin + "/components.json"}>component index</a> with your coding assistant.</p>
     <h2>Material settings</h2><p>Set these custom properties on the document root so portaled menus and dialogs inherit the same palette. Choose system, full, or reduced movement using <code>data-meniscus-motion</code>.</p>
-    <Code value={'html {\n  --meniscus-pigment: #0088ff;\n  --meniscus-glass: 1;\n  --meniscus-motion: 1;\n}'} title="CSS" language="css"/>
+    <Code value={'html {\n  --meniscus-pigment: #0088ff;\n  --meniscus-glass: 1;\n  --glass-clarity: .72;\n  --spring-release-duration: .45;\n  --spring-release-bounce: .4;\n  --meniscus-motion: 1;\n}'} title="CSS" language="css"/>
     <p className="docs-links"><a href="https://ui.shadcn.com/docs/registry/namespace">shadcn namespaces <ArrowUpRight size={14}/></a>
       <a href="https://developer.apple.com/design/human-interface-guidelines/materials">Apple HIG materials <ArrowUpRight size={14}/></a></p>
   </div>
@@ -212,9 +213,9 @@ function ComponentPage({ name }: { name: string }) {
       <h1>{item.title}</h1><p>{item.description}</p>
       <a className="upstream-link" href={"https://ui.shadcn.com/docs/components/"+name}>Upstream documentation <ArrowUpRight size={13}/></a>
     </div>
-    <div className="preview-controls"><button aria-pressed={view==="preview"} onClick={()=>setView("preview")}>Preview</button>
-      <button aria-pressed={view==="code"} onClick={()=>setView("code")}>Code</button>
-      {view==="preview" && <button className="backdrop-toggle" aria-pressed={backdrop} onClick={()=>setBackdrop(value => !value)}>Animated backdrop</button>}
+    <div className="preview-controls"><button {...glassContact} aria-pressed={view==="preview"} onClick={()=>setView("preview")}>Preview</button>
+      <button {...glassContact} aria-pressed={view==="code"} onClick={()=>setView("code")}>Code</button>
+      {view==="preview" && <button {...glassContact} className="backdrop-toggle" aria-pressed={backdrop} onClick={()=>setBackdrop(value => !value)}>Animated backdrop</button>}
     </div>
     {view==="preview" ? <div className={"component-stage" + (demoOverrides[name] ? " optical-demo" : refractivePreviews.has(name) ? " refractive-stage" : "")}>
       {backdrop && <PreviewBackdrop />}
@@ -298,16 +299,16 @@ export function App() {
         </NavigationMenuList>
       </NavigationMenu>
       <div className="top-actions">
-        <button className="icon-button global-search" onClick={openSearch} aria-label="Search components"><Search size={18}/></button>
+        <button {...glassContact} className="icon-button global-search" onClick={openSearch} aria-label="Search components"><Search size={18}/></button>
         <a className="icon-button repo-link" href={repository} aria-label="GitHub repository"><Github size={18}/></a>
-        <button ref={appearanceSurface} className="appearance-button" aria-label="Appearance" aria-expanded={settings} aria-controls="appearance"
+        <button {...glassContact} ref={appearanceSurface} className="appearance-button" aria-label="Appearance" aria-expanded={settings} aria-controls="appearance"
           onClick={() => { setNavigation(false); setSettings(value => !value) }}><SlidersHorizontal size={17}/><span>Appearance</span></button>
         {!home && <Popover open={navigation} onOpenChange={open => {
           if (open) closeSettings()
           setNavigation(open)
         }}>
           <PopoverTrigger asChild>
-            <button type="button" className="icon-button mobile-menu" aria-label={navigation ? "Close navigation" : "Open navigation"}>
+            <button {...glassContact} type="button" className="icon-button mobile-menu" aria-label={navigation ? "Close navigation" : "Open navigation"}>
               <svg className="mobile-menu-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
                 <path className="mobile-menu-stroke-top" d="M5 9H19" />
                 <path className="mobile-menu-stroke-bottom" d="M5 15H19" />
@@ -346,7 +347,7 @@ function DocumentationLinks({ route, current, openSearch, onNavigate }: {
   onNavigate?: () => void
 }) {
   return <>
-    <button className="search-launch" onClick={openSearch}><Search size={16}/><span>Search components</span><kbd>Ctrl K</kbd></button>
+    <button {...glassContact} className="search-launch" onClick={openSearch}><Search size={16}/><span>Search components</span><kbd>Ctrl K</kbd></button>
     <nav aria-label="Documentation">
       <div className="sidebar-heading">Get started</div>
       <a href="#overview" onClick={onNavigate}><BookOpen size={15}/>Overview</a>
@@ -372,6 +373,7 @@ function LandingFooter() {
         <h2>Documentation</h2>
         <a href="#installation">Installation</a>
         <a href="#components">Component catalog</a>
+        <a href="/motion/index.html">Motion lab</a>
       </nav>
       <nav aria-label="Featured components">
         <h2>Components</h2>

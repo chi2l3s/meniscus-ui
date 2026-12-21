@@ -1,3 +1,6 @@
+"use client"
+
+import { useGlassSurface } from "@/lib/use-glass-surface"
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
@@ -62,15 +65,17 @@ function Bubble({
 
 function BubbleContent({
   asChild = false,
-  className,
+  ref, className,
   ...props
 }: React.ComponentProps<"div"> & {
   asChild?: boolean
 }) {
   const Comp = asChild ? Slot.Root : "div"
 
+  const glass = useGlassSurface<HTMLDivElement>(ref)
   return (
     <Comp
+      ref={glass}
       data-slot="bubble-content"
       className={cn(
         "w-fit max-w-full min-w-0 overflow-hidden rounded-xl border border-transparent px-3 py-2 text-sm leading-relaxed wrap-break-word group-data-[align=end]/bubble:self-end [button]:text-left [button,a]:transition-colors [button,a]:outline-none",

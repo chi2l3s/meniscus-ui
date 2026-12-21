@@ -1,5 +1,6 @@
 "use client"
 
+import { glassContact } from "@/lib/glass-contact"
 import { useEffect, useId, useRef, useState, type ComponentType, type ReactNode } from "react"
 import { Activity, AlarmClock, ArrowUpRight, Bell, Check, Music2, Pause, Play, SkipForward, TimerReset, type LucideIcon } from "lucide-react"
 import {
@@ -40,7 +41,7 @@ function IslandActivities() {
     <div className="island-example-grid">
       {activities.map(({ key, label, hint, icon: Icon, View }) => {
         const id = `${instance}-${key}`
-        return <button type="button" key={key} className="island-example-button" data-activity={key} aria-label={label}
+        return <button {...glassContact} type="button" key={key} className="island-example-button" data-activity={key} aria-label={label}
           onClick={() => toast.add({
             id,
             timeout: 0,

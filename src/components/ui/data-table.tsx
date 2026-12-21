@@ -1,5 +1,6 @@
 "use client"
 
+import { glassContact } from "@/lib/glass-contact"
 import * as React from "react"
 import {
   flexRender, getCoreRowModel, getFilteredRowModel, getPaginationRowModel, getSortedRowModel,
@@ -37,7 +38,7 @@ function DataTable<TData, TValue>({
           const title = flexRender(header.column.columnDef.header,header.getContext())
           return <TableHead key={header.id} colSpan={header.colSpan} aria-sort={sort==="asc"?"ascending":sort==="desc"?"descending":header.column.getCanSort()?"none":undefined}>
             {header.isPlaceholder ? null : header.column.getCanSort() && typeof header.column.columnDef.header === "string"
-              ? <button data-slot="table-sort" type="button" onClick={header.column.getToggleSortingHandler()}>{title}{sort ? (sort==="asc"?" ↑":" ↓") : ""}</button> : title}
+              ? <button {...glassContact} data-slot="table-sort" type="button" onClick={header.column.getToggleSortingHandler()}>{title}{sort ? (sort==="asc"?" ↑":" ↓") : ""}</button> : title}
           </TableHead>
         })}</TableRow>)}</TableHeader>
         <TableBody>{table.getRowModel().rows.length

@@ -1,3 +1,8 @@
+"use client"
+
+import { glassContact } from "@/lib/glass-contact"
+
+import { useGlassSurface } from "@/lib/use-glass-surface"
 import * as React from "react"
 import { cn } from "cn"
 
@@ -8,9 +13,11 @@ import {
 } from "@/components/ui/collapsible"
 import { IconPlaceholder } from "@/lib/icon"
 
-function Trace({ className, ...props }: React.ComponentProps<"div">) {
+function Trace({ ref, className, ...props }: React.ComponentProps<"div">) {
+  const glass = useGlassSurface<HTMLDivElement>(ref)
   return (
     <div
+      ref={glass}
       data-slot="trace"
       className={cn(
         "flex w-full min-w-0 flex-col gap-2 *:has-[>[data-slot=trace-line]]:flex *:has-[>[data-slot=trace-line]]:w-fit *:has-[>[data-slot=trace-line]]:max-w-full *:has-[>[data-slot=trace-line]]:min-w-0 *:has-[>[data-slot=trace-line]]:rounded-md *:has-[>[data-slot=trace-line]]:text-left *:has-[>[data-slot=trace-line]]:outline-none",
@@ -110,7 +117,7 @@ function TraceCollapsibleTrigger({
 }: Omit<React.ComponentProps<typeof CollapsibleTrigger>, "asChild">) {
   return (
     <CollapsibleTrigger
-      data-slot="trace-collapsible-trigger"
+      {...glassContact} data-slot="trace-collapsible-trigger"
       className={cn(
         "group/trace-collapsible-trigger flex w-fit max-w-full min-w-0 cursor-pointer items-center gap-1 rounded-md text-left text-muted-foreground transition-colors outline-none hover:text-foreground has-[[data-status=error]]:text-destructive",
         className

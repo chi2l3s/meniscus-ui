@@ -1,5 +1,7 @@
 "use client"
 
+import { glassContact } from "@/lib/glass-contact"
+
 import { useGlassSurface } from "@/lib/use-glass-surface"
 import * as React from "react"
 import { cn } from "cn"
@@ -17,7 +19,7 @@ function AlertDialogTrigger({
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Trigger>) {
   return (
-    <AlertDialogPrimitive.Trigger data-slot="alert-dialog-trigger" {...props} />
+    <AlertDialogPrimitive.Trigger {...glassContact} data-slot="alert-dialog-trigger" {...props} />
   )
 }
 
@@ -160,7 +162,7 @@ function AlertDialogAction({
   return (
     <Button variant={variant} size={size} asChild>
       <AlertDialogPrimitive.Action
-        data-slot="alert-dialog-action"
+        {...glassContact} data-slot="alert-dialog-action"
         className={cn(className)}
         {...props}
       />
@@ -178,7 +180,7 @@ function AlertDialogCancel({
   return (
     <Button variant={variant} size={size} asChild>
       <AlertDialogPrimitive.Cancel
-        data-slot="alert-dialog-cancel"
+        {...glassContact} data-slot="alert-dialog-cancel"
         className={cn(className)}
         {...props}
       />

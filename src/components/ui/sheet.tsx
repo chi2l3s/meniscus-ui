@@ -1,5 +1,7 @@
 "use client"
 
+import { glassContact } from "@/lib/glass-contact"
+
 import { useGlassSurface } from "@/lib/use-glass-surface"
 import * as React from "react"
 import { cn } from "cn"
@@ -15,13 +17,13 @@ function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
 function SheetTrigger({
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Trigger>) {
-  return <SheetPrimitive.Trigger data-slot="sheet-trigger" {...props} />
+  return <SheetPrimitive.Trigger {...glassContact} data-slot="sheet-trigger" {...props} />
 }
 
 function SheetClose({
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Close>) {
-  return <SheetPrimitive.Close data-slot="sheet-close" {...props} />
+  return <SheetPrimitive.Close {...glassContact} data-slot="sheet-close" {...props} />
 }
 
 function SheetPortal({
@@ -50,7 +52,7 @@ function SheetContent({
   className, ref,
   children,
   side = "right",
-  showCloseButton = true,
+  showCloseButton = false,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left"
@@ -70,9 +72,13 @@ function SheetContent({
         )}
         {...props}
       >
+        {(side === "bottom" || side === "top") && <>
+          <button type="button" aria-label="Resize sheet" data-mn-handle="" />
+          <SheetPrimitive.Close type="button" hidden tabIndex={-1} data-mn-dismiss="" />
+        </>}
         {children}
         {showCloseButton && (
-          <SheetPrimitive.Close data-slot="sheet-close" asChild>
+          <SheetPrimitive.Close {...glassContact} data-slot="sheet-close" asChild>
             <Button
               variant="ghost"
               className="absolute top-3 right-3"

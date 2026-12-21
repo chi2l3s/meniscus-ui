@@ -1,3 +1,7 @@
+"use client"
+
+import { glassContact } from "@/lib/glass-contact"
+
 import * as React from "react"
 import { useGlassSurface } from "@/lib/use-glass-surface"
 import { cva } from "class-variance-authority"
@@ -70,7 +74,7 @@ function NavigationMenuTrigger({
 }: React.ComponentProps<typeof NavigationMenuPrimitive.Trigger>) {
   return (
     <NavigationMenuPrimitive.Trigger
-      data-slot="navigation-menu-trigger"
+      {...glassContact} data-slot="navigation-menu-trigger"
       className={cn(navigationMenuTriggerStyle(), "group", className)}
       {...props}
     >
@@ -113,7 +117,7 @@ function NavigationMenuViewport({
   return (
     <div
       className={cn(
-        "absolute top-full left-0 isolate z-50 flex justify-center"
+        "absolute top-full left-0 isolate z-50 flex justify-center max-md:w-full"
       )}
     >
       <NavigationMenuPrimitive.Viewport
@@ -135,7 +139,7 @@ function NavigationMenuLink({
 }: React.ComponentProps<typeof NavigationMenuPrimitive.Link>) {
   return (
     <NavigationMenuPrimitive.Link
-      data-slot="navigation-menu-link"
+      {...glassContact} data-slot="navigation-menu-link"
       className={cn(
         "flex items-center gap-2 rounded-lg p-2 text-sm transition-[color,background-color,border-color,opacity,transform] outline-none hover:bg-muted focus:bg-muted in-data-[slot=navigation-menu-content]:rounded-md data-active:bg-muted/50 data-active:hover:bg-muted data-active:focus:bg-muted [&_svg:not([class*='size-'])]:size-4",
         className

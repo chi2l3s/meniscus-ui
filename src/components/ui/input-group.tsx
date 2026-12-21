@@ -1,5 +1,7 @@
 "use client"
 
+import { useGlassSurface } from "@/lib/use-glass-surface"
+
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
@@ -8,9 +10,11 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 
-function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
+function InputGroup({ className, ref, ...props }: React.ComponentProps<"div">) {
+  const surface = useGlassSurface(ref)
   return (
     <div
+      ref={surface}
       data-slot="input-group"
       role="group"
       className={cn(

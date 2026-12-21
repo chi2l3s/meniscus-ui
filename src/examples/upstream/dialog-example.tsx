@@ -70,7 +70,7 @@ export default function DialogExample() {
       <DialogWithForm />
       <DialogScrollableContent />
       <DialogWithStickyFooter />
-      <DialogNoCloseButton />
+      <DialogConfirmation />
       <DialogChatSettings />
     </ExampleWrapper>
   )
@@ -80,11 +80,11 @@ function DialogWithForm() {
   return (
     <Example title="With Form" className="items-center justify-center">
       <Dialog>
-        <form>
-          <DialogTrigger asChild>
-            <Button variant="outline">Edit Profile</Button>
-          </DialogTrigger>
-          <DialogContent>
+        <DialogTrigger asChild>
+          <Button variant="outline">Edit Profile</Button>
+        </DialogTrigger>
+        <DialogContent>
+          <form className="grid gap-4" onSubmit={event => event.preventDefault()}>
             <DialogHeader>
               <DialogTitle>Edit profile</DialogTitle>
               <DialogDescription>
@@ -110,10 +110,12 @@ function DialogWithForm() {
               <DialogClose asChild>
                 <Button variant="outline">Cancel</Button>
               </DialogClose>
-              <Button type="submit">Save changes</Button>
+              <DialogClose asChild>
+                <Button type="button">Save changes</Button>
+              </DialogClose>
             </DialogFooter>
-          </DialogContent>
-        </form>
+          </form>
+        </DialogContent>
       </Dialog>
     </Example>
   )
@@ -149,6 +151,7 @@ function DialogScrollableContent() {
               </p>
             ))}
           </div>
+          <DialogFooter showCloseButton />
         </DialogContent>
       </Dialog>
     </Example>
@@ -196,19 +199,18 @@ function DialogWithStickyFooter() {
   )
 }
 
-function DialogNoCloseButton() {
+function DialogConfirmation() {
   return (
-    <Example title="No Close Button" className="items-center justify-center">
+    <Example title="Confirmation" className="items-center justify-center">
       <Dialog>
         <DialogTrigger asChild>
-          <Button variant="outline">No Close Button</Button>
+          <Button variant="outline">Confirmation</Button>
         </DialogTrigger>
-        <DialogContent showCloseButton={false}>
+        <DialogContent>
           <DialogHeader>
-            <DialogTitle>No Close Button</DialogTitle>
+            <DialogTitle>Confirmation</DialogTitle>
             <DialogDescription>
-              This dialog doesn&apos;t have a close button in the top-right
-              corner.
+              Your changes have been saved.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -266,7 +268,7 @@ function DialogChatSettings() {
         <DialogTrigger asChild>
           <Button variant="outline">Chat Settings</Button>
         </DialogTrigger>
-        <DialogContent className="min-w-md">
+        <DialogContent className="sm:min-w-md">
           <DialogHeader>
             <DialogTitle>Chat Settings</DialogTitle>
             <DialogDescription>
@@ -579,6 +581,7 @@ function DialogChatSettings() {
               </div>
             </Tabs>
           </div>
+          <DialogFooter showCloseButton />
         </DialogContent>
       </Dialog>
     </Example>

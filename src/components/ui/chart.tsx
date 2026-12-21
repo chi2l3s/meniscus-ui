@@ -1,5 +1,6 @@
 "use client"
 
+import { useGlassSurface } from "@/lib/use-glass-surface"
 import * as React from "react"
 import { cn } from "cn"
 import * as RechartsPrimitive from "recharts"
@@ -40,7 +41,7 @@ function useChart() {
 
 function ChartContainer({
   id,
-  className,
+  ref, className,
   children,
   config,
   initialDimension = INITIAL_DIMENSION,
@@ -58,9 +59,11 @@ function ChartContainer({
   const uniqueId = React.useId()
   const chartId = `chart-${id ?? uniqueId.replace(/:/g, "")}`
 
+  const glass = useGlassSurface<HTMLDivElement>(ref)
   return (
     <ChartContext.Provider value={{ config }}>
       <div
+        ref={glass}
         data-slot="chart"
         data-chart={chartId}
         className={cn(

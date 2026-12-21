@@ -6,16 +6,16 @@ function Spinner({ className, ...props }: React.ComponentProps<"svg">) {
       data-slot="spinner"
       role="status"
       aria-label="Loading"
-      viewBox="0 0 24 24"
+      viewBox="0 0 20 20"
       fill="none"
-      stroke="currentColor"
-      strokeWidth="2.1"
+      stroke="currentColor" strokeOpacity=".6"
+      strokeWidth={8/3}
       strokeLinecap="round"
-      className={cn("size-4", className)}
+      className={cn("size-5", className)}
       {...props}
     >
-      {Array.from({ length: 12 }, (_, index) => (
-        <path key={index} d="M12 2.75v4" transform={`rotate(${index * 30} 12 12)`} opacity={(index + 1) / 12}/>
+      {Array.from({ length: 8 }, (_, index) => (
+        <path key={index} d="M10 1.333v4" transform={`rotate(${index * 45} 10 10)`} opacity={index === 0 ? 1 : .03 + index * .12}/>
       ))}
     </svg>
   )

@@ -1,3 +1,8 @@
+"use client"
+
+import { glassContact } from "@/lib/glass-contact"
+
+import { useGlassSurface } from "@/lib/use-glass-surface"
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
@@ -25,7 +30,7 @@ const attachmentVariants = cva(
 )
 
 function Attachment({
-  className,
+  ref, className,
   state = "done",
   size = "default",
   orientation = "horizontal",
@@ -34,8 +39,10 @@ function Attachment({
   VariantProps<typeof attachmentVariants> & {
     state?: "idle" | "uploading" | "processing" | "error" | "done"
   }) {
+  const glass = useGlassSurface<HTMLDivElement>(ref)
   return (
     <div
+      ref={glass}
       data-slot="attachment"
       data-state={state}
       data-size={size}
@@ -150,7 +157,7 @@ function AttachmentAction({
 }: React.ComponentProps<typeof Button>) {
   return (
     <Button
-      data-slot="attachment-action"
+      {...glassContact} data-slot="attachment-action"
       variant={variant ?? "ghost"}
       size={size}
       className={cn(className)}
@@ -171,7 +178,7 @@ function AttachmentTrigger({
 
   return (
     <Comp
-      data-slot="attachment-trigger"
+      {...glassContact} data-slot="attachment-trigger"
       type={asChild ? undefined : (type ?? "button")}
       className={cn("absolute inset-0 z-10 outline-none", className)}
       {...props}

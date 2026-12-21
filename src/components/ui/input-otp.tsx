@@ -1,5 +1,6 @@
 "use client"
 
+import { useGlassSurface } from "@/lib/use-glass-surface"
 import * as React from "react"
 import { cn } from "cn"
 import { OTPInput, OTPInputContext } from "input-otp"
@@ -41,18 +42,19 @@ function InputOTPGroup({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 function InputOTPSlot({
-  index,
+  index, ref,
   className,
   ...props
 }: React.ComponentProps<"div"> & {
   index: number
 }) {
+  const surface=useGlassSurface(ref)
   const inputOTPContext = React.useContext(OTPInputContext)
   const { char, hasFakeCaret, isActive } = inputOTPContext?.slots[index] ?? {}
 
   return (
     <div
-      data-slot="input-otp-slot"
+      ref={surface} data-slot="input-otp-slot"
       data-active={isActive}
       className={cn(
         "relative flex size-11 items-center justify-center border-y border-r border-input text-base transition-[color,background-color,border-color,opacity,transform] outline-none first:rounded-l-lg first:border-l last:rounded-r-lg aria-invalid:border-destructive data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:aria-invalid:border-destructive dark:bg-input/30",

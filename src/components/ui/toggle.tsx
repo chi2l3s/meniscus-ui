@@ -1,5 +1,9 @@
 "use client"
 
+import { useGlassSurface } from "@/lib/use-glass-surface"
+
+import { glassContact } from "@/lib/glass-contact"
+
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
@@ -31,12 +35,14 @@ function Toggle({
   className,
   variant = "default",
   size = "default",
-  ...props
+  ref, ...props
 }: React.ComponentProps<typeof TogglePrimitive.Root> &
   VariantProps<typeof toggleVariants>) {
+  const surface = useGlassSurface(ref)
   return (
     <TogglePrimitive.Root
-      data-slot="toggle"
+      ref={surface}
+      {...glassContact} data-slot="toggle"
       className={cn(toggleVariants({ variant, size, className }))}
       {...props}
     />

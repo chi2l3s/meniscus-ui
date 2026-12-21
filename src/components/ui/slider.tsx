@@ -1,5 +1,8 @@
 "use client"
 
+import { sliderContact } from "@/lib/glass-contact"
+
+import { useGlassSurface } from "@/lib/use-glass-surface"
 import * as React from "react"
 import { cn } from "cn"
 import { Slider as SliderPrimitive } from "radix-ui"
@@ -9,7 +12,8 @@ function SliderThumb({ label, labelledBy, pigment }: {
   labelledBy?: string
   pigment: "leading" | "trailing" | "solid"
 }) {
-  return <SliderPrimitive.Thumb
+  const surface = useGlassSurface<HTMLSpanElement>()
+  return <SliderPrimitive.Thumb ref={surface}
     data-slot="slider-thumb"
     data-pigment={pigment}
     aria-label={label}
@@ -39,7 +43,7 @@ function Slider({
 
   return (
     <SliderPrimitive.Root
-      data-slot="slider"
+      {...sliderContact} data-slot="slider"
       data-inverted={inverted}
       inverted={inverted}
       defaultValue={defaultValue}

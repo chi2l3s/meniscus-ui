@@ -1,3 +1,4 @@
+import { glassContact } from "@/lib/glass-contact"
 import { useEffect, useRef, useState } from "react"
 import { dockDestinations, ExposureDemo, MenuDemo, SwitchDemo, TabsDemo } from "@/examples/glass-demos"
 import { motionFactor } from "@/lib/glass-motion"
@@ -152,7 +153,7 @@ export function HeroStage({ motion, reduction }: { motion: number; reduction: st
       </div>
       <div className="stage-footer">
         <span>Hold the switch, drag a tab, or adjust exposure.</span>
-        {canPlay && <button onClick={() => setPaused(value => !value)}>{paused ? "Resume demo" : "Pause demo"}</button>}
+        {canPlay && <button {...glassContact} onClick={() => setPaused(value => !value)}>{paused ? "Resume demo" : "Pause demo"}</button>}
       </div>
     </div>
   )

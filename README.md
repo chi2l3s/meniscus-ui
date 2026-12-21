@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:4173](http://127.0.0.1:4173/). Every component page has a live demo, source and an install command. Press Ctrl+K or Command+K to search. The Appearance panel changes the theme, accent, glass strength, animation speed and motion preference. The panel saves choices locally.
+Open [localhost:4173](http://127.0.0.1:4173/). Every component page has a live demo, source and an install command. Press Ctrl+K or Command+K to search. The Appearance panel changes the theme, accent, glass strength, tint opacity, animation speed and motion preference. The panel saves choices locally.
 
 ```sh
 npm run typecheck
@@ -67,23 +67,32 @@ export function AmbientMode() {
 
 ## Material and interaction
 
-Buttons and text fields use a 44 CSS pixel default control height. Larger action buttons, compact variants, pill-shaped controls and inset content groups follow the proportions in the [iOS 27 design kit](https://developer.apple.com/news/?id=e2lxw9l1). Keyboard focus changes the control’s fill and ink. Editable fields, code, table values and message content support text selection.
+The default button is 50 CSS pixels high. Standalone text fields use a 52 pixel minimum height. Larger action buttons, compact variants, pill-shaped controls and inset content groups follow the proportions in the [iOS 27 design kit](https://developer.apple.com/news/?id=e2lxw9l1). Keyboard focus changes the control’s fill and ink. Editable fields, code, table values and message content support text selection.
 
 | Setting | Default | Purpose |
 | --- | --- | --- |
 | `--meniscus-pigment` | `#0088FF` light, `#0091FF` dark | Accent pigment used in the switch track |
 | `--meniscus-glass` | `1` | Strength of refraction and blur. Use `0` to remove the optical effect |
+| `--glass-clarity` | `.72` | Glass tint opacity from 0 to 1 |
+| `--spring-release-duration` | `.45` | Unitless spring duration in seconds |
+| `--spring-release-bounce` | `.4` | Release bounce, below 1 |
 | `--meniscus-motion` | `1` | Motion duration multiplier. Use `0` for immediate updates |
 | `data-meniscus-motion` | `system` | Set on `html` to `system`, `reduce`, or `full` |
 
 - **Switch.** Canvas 2D evaluates the Sleep 3 capsule formula, two rim samples and pigment tint. Press to lift the lens, drag across the track, or use Space. If Canvas 2D is unavailable, the Radix switch uses a CSS track and thumb.
 - **Tabs.** The selected capsule tracks the pointer and projects its release to a tab. The tab list retains Radix roving focus and keyboard activation. Holding the lens expands it and magnifies the backdrop.
 - **Slider.** The thumb expands while held. Its optical layer draws from the slider’s own track palette, including horizontal, vertical and inverted ranges. Arrow keys move the thumb in the configured steps.
-- **Dropdown Menu.** A spring retargets to the open or closed state. One contour connects the trigger droplet to the panel and determines the rim, the text clip and the optical displacement map. Keyboard dismissal restores focus through Radix.
-- **Other overlays.** Menus, popovers, dialogs and sheets have a transparent fill. In Chromium, a Canvas 2D pass generates the rounded panel’s displacement map and an SVG filter applies it to the composited backdrop. Refraction is concentrated near the rim. Browsers without SVG backdrop support use colorless CSS blur. Both paths work without WebGL.
+- **Dropdown Menu.** A spring retargets to the open or closed state. The button expands in place into a rounded panel. Text blur follows spring velocity and the refraction map is built once the panel settles. Pass an explicit sideOffset to place the panel beside the trigger. Keyboard dismissal restores focus through Radix.
+- **Other overlays.** Menus, popovers, dialogs and sheets use a translucent light or dark panel with 16px backdrop blur. Compact glass controls use 6px blur. In Chromium, a Canvas 2D pass generates the rounded panel’s displacement map and an SVG filter applies it to the composited backdrop. Refraction is concentrated near the rim. Browsers without SVG backdrop support use colorless CSS blur. Both paths work without WebGL.
 - **Toast.** Mount `<Toaster />` once near the application root. The top island groups active notifications in a scrollable list, newest first. Each notification has its own dismissal timer, close button and optional action. Set `data: { islandSize: "small" }` to choose a standalone toast size of `small`, `medium` or `large`. Set `placement="bottom"` to use the stacked presentation.
 - **Scroll Area and Sidebar.** Scroll Area supports vertical, horizontal, and two-axis scrolling. Pass `contained` to `SidebarProvider` to keep the sidebar within its layout.
 - Reduced motion takes precedence over springs and transition duration. Increased contrast and reduced transparency make glass surfaces opaque.
+
+### React motion
+
+Interactive controls import the shared engine through the registry. No custom element loader or motion provider is needed. The [motion lab](http://127.0.0.1:4173/motion/index.html) uses JavaScript built from the same TypeScript tokens and analytical spring. See [verification](tests/MOTION.md) for the browser checks. Set spring variables on the document root for portals, or scope them to a control.
+
+Run `npm run registry:build` after changing the tokens. Existing shadcn projects own local copies, so review their diffs before replacing files.
 
 ## License
 
@@ -94,5 +103,5 @@ Meniscus UI's original code is available under the [MIT License](./LICENSE). Ada
 - The component sources and adapted examples come from the official [Radix Nova registry](https://ui.shadcn.com/r/styles/radix-nova/registry.json). Toast comes from the [Base Nova registry](https://ui.shadcn.com/r/styles/base-nova/toast.json). Data Table, Date Picker and Typography are installable Meniscus implementations of shadcn documentation recipes. See [the shadcn MIT license](./LICENSE.shadcn.md).
 - [shadcn Registry](https://ui.shadcn.com/docs/registry) and [Namespaces](https://ui.shadcn.com/docs/registry/namespace)
 - Apple Human Interface Guidelines on [Materials](https://developer.apple.com/design/human-interface-guidelines/materials), [Color](https://developer.apple.com/design/human-interface-guidelines/color#iOS-iPadOS-system-colors) and [Motion](https://developer.apple.com/design/human-interface-guidelines/motion)
-- The local Sleep 3 web renderer and native switch and menu provided the switch formula, capsule dimensions, spring tuning and droplet geometry.
+- The local Sleep 3 renderer informed the optical model and spring tuning. Control metrics follow the iOS and iPadOS 27 Community kit. The CSS and SVG materials approximate the Figma glass shader. Typography uses SF Pro where installed and otherwise falls back to the system font.
 - The catalog preview uses [React Bits ShapeGrid](https://reactbits.dev/backgrounds/shape-grid). Its [license](./public/react-bits-license.txt) ships with the catalog build.

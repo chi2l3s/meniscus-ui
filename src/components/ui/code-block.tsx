@@ -1,5 +1,6 @@
 "use client"
 
+import { useGlassSurface } from "@/lib/use-glass-surface"
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
@@ -25,14 +26,16 @@ const codeBlockVariants = cva(
 )
 
 function CodeBlock({
-  className,
+  ref, className,
   variant = "default",
   size = "default",
   ...props
 }: React.ComponentProps<"div"> &
   VariantProps<typeof codeBlockVariants> & { size?: "default" | "sm" }) {
+  const glass = useGlassSurface<HTMLDivElement>(ref)
   return (
     <div
+      ref={glass}
       data-slot="code-block"
       data-variant={variant}
       data-size={size}

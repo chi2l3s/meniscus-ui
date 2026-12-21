@@ -3,11 +3,19 @@
   --meniscus-glass: 1;
   --meniscus-motion: 1;
   --meniscus-pigment: #0088ff;
-  --meniscus-track: #8e8e93;
+  --meniscus-track: #3c3c43;
   --meniscus-lens: #f2f2f7;
   --meniscus-surface: var(--popover, #fff);
   --meniscus-ink-color: var(--popover-foreground, #16161a);
-  --meniscus-fill: 0%;
+  --glass-clarity: .72;
+  --meniscus-fill: calc(100% * var(--glass-clarity));
+  --meniscus-font: -apple-system, BlinkMacSystemFont, "SF Pro", "SF Pro Text", system-ui, sans-serif;
+  --meniscus-panel: rgb(245 245 245 / var(--glass-clarity));
+  --meniscus-specular: rgb(255 255 255 / 25%);
+  --meniscus-outline: rgb(0 0 0 / 14%);
+  --meniscus-compact-shadow: 0 8px 15px rgb(0 0 0 / 2%);
+  --meniscus-switch-on: #34c759;
+  --meniscus-glass-shadow: 0 8px 48px rgb(0 0 0 / 25%);
   --meniscus-pane: color-mix(in srgb, var(--meniscus-surface) var(--meniscus-fill), transparent);
   --meniscus-edge: #ffffff91;
   --meniscus-seam: #10182230;
@@ -21,19 +29,25 @@
   --meniscus-keyboard-ink: #08447a;
   --meniscus-keyboard-divider: #3589d4;
   --meniscus-keyboard-strong: #07578f;
-  --meniscus-font-control: 1rem;
+  --meniscus-font-control: 1.0625rem;
   --meniscus-target: 2.75rem;
   --meniscus-control-radius: 1rem;
   --meniscus-pill: 999px;
   --meniscus-press-scale: .97;
-  --meniscus-slider-lift: 1.19;
+  --meniscus-slider-lift: 1.526 1.583;
   --meniscus-ease: cubic-bezier(.23, 1, .32, 1);
   --meniscus-release-ease: cubic-bezier(.16, 1.26, .36, 1);
   --meniscus-sheet-ease: cubic-bezier(.32, .72, 0, 1);
 }
 .dark, [data-meniscus-tone="dark"] {
   --meniscus-pigment: #0091ff;
-  --meniscus-track: #636366;
+  --meniscus-switch-on: #30d158;
+  --meniscus-panel: rgb(26 26 26 / var(--glass-clarity));
+  --meniscus-specular: rgb(255 255 255 / 16%);
+  --meniscus-outline: rgb(0 0 0 / 35%);
+  --meniscus-glass-shadow: 0 8px 48px rgb(0 0 0 / 45%);
+  --meniscus-pane: color-mix(in srgb, #1a1a1a var(--meniscus-fill), transparent);
+  --meniscus-track: #ebebf5;
   --meniscus-edge: #ffffff62;
   --meniscus-seam: #ffffff22;
   --meniscus-rim-top: #ffffff42;
@@ -51,35 +65,35 @@
   appearance: none;
   box-sizing: border-box;
   vertical-align: middle;
-  width: 54px;
-  height: 33px;
+  width: 64px;
+  height: 28px;
   border-radius: 99px;
-  background: var(--meniscus-track);
+  background: color-mix(in srgb, var(--meniscus-track) 30%, transparent);
   cursor: pointer;
   touch-action: pan-y;
 }
-.meniscus-switch[data-size="sm"] { width: 38px; height: 23px }
-.meniscus-switch[data-state="checked"] { background: var(--meniscus-pigment) }
+.meniscus-switch[data-size="sm"] { width: 48px; height: 21px }
+.meniscus-switch[data-state="checked"] { background: var(--meniscus-switch-on) }
 .meniscus-switch:disabled { cursor: not-allowed }
 .meniscus-switch-thumb {
-  width: 51%;
-  height: 81%;
+  width: 59.375%;
+  height: 85.714%;
   position: absolute;
-  top: 9.5%;
-  inset-inline-start: 6%;
+  top: 7.143%;
+  inset-inline-start: 3.125%;
   pointer-events: none;
   border-radius: inherit;
   background: white;
   box-shadow: 0 1px 3px #17132b32;
 }
-.meniscus-switch[data-state="checked"] .meniscus-switch-thumb { inset-inline-start: 43% }
+.meniscus-switch[data-state="checked"] .meniscus-switch-thumb { inset-inline-start: 37.5% }
 .meniscus-switch-canvas {
   display: none;
   pointer-events: none;
   position: absolute;
-  width: 154.902%;
+  width: 143.75%;
   max-width: none;
-  height: 148.387%;
+  height: 164.286%;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
@@ -107,11 +121,17 @@
 }
 .meniscus-tab-dock .meniscus-tabs-trigger {
   flex-direction: column;
-  gap: .26rem;
-  min-height: 3.25rem;
-  padding: .42rem .2rem;
-  font-size: .72rem;
-  line-height: 1.1;
+  gap: 1px;
+  min-height: 3.375rem;
+  padding: .375rem .5rem;
+  font-size: .625rem;
+  line-height: .75rem;
+  letter-spacing: -.1px;
+  font-weight: 600;
+}
+.meniscus-tab-dock .meniscus-tabs-trigger > svg {
+  width: 18px;
+  height: 28px;
 }
 .meniscus-tab-tray::before {
   content: "";
@@ -221,6 +241,7 @@
 [data-slot="sheet-content"],
 [data-slot="drawer-content"],
 [data-slot="toast"],
+[data-slot="scroll-area"],
 [data-slot="card"],
 [data-slot="data-table-surface"],
 [data-slot="alert"],
@@ -238,17 +259,35 @@
 [data-meniscus-optical] {
   --meniscus-refraction: initial;
   --meniscus-material-blur: initial;
+  --meniscus-panel-blur: initial;
   background: var(--meniscus-pane);
-  box-shadow: inset 0 0 0 .75px var(--meniscus-rim-side), inset 0 1px 1px -.5px var(--meniscus-rim-top),
-    inset 0 -1px 1px -.5px var(--meniscus-rim-bottom), 0 8px 24px #11121c17;
-  backdrop-filter: var(--meniscus-refraction, blur(0px)) blur(calc(var(--meniscus-material-blur, 4.5px) * var(--meniscus-glass) * var(--meniscus-blur-multiplier, 1)));
+  --meniscus-shadow: var(--meniscus-compact-shadow);
+  --meniscus-rim: 0 0 0 .5px var(--meniscus-outline),
+    -1.25px 0 0 -.75px var(--meniscus-outline), 1.25px 0 0 -.75px var(--meniscus-outline),
+    inset 0 1px 0 var(--meniscus-specular), inset 0 -1px 0 var(--meniscus-specular),
+    inset 0 4px 8px -5px var(--meniscus-specular), inset 0 -4px 8px -5px var(--meniscus-specular);
+  box-shadow: var(--meniscus-rim), var(--meniscus-shadow);
+  backdrop-filter: var(--meniscus-refraction, blur(0px)) blur(calc(var(--meniscus-panel-blur, var(--meniscus-material-blur, 6px)) * var(--meniscus-glass))) saturate(1.35);
   --tw-animation-duration: calc(170ms * var(--meniscus-motion));
 }
-[data-slot="tooltip-content"] { background: var(--foreground, #191724); color: var(--background, #fff) }
-[data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="sheet-content"], [data-slot="drawer-content"] {
-  --meniscus-blur-multiplier: 2.4;
+/* Regular glass uses the kit's larger blur only on floating panels. */
+:is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="context-menu-content"], [data-slot="context-menu-sub-content"], [data-slot="menubar-content"], [data-slot="menubar-sub-content"], [data-slot="navigation-menu-viewport"], [data-slot="combobox-content"], [data-slot="select-content"], [data-slot="popover-content"], [data-slot="hover-card-content"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="sheet-content"], [data-slot="drawer-content"], [data-slot="sidebar-inner"]) {
+  --meniscus-panel-blur: 16px;
+  --meniscus-shadow: var(--meniscus-glass-shadow);
+  background: var(--meniscus-panel);
 }
+[data-slot="tooltip-content"] { background: var(--foreground, #191724); color: var(--background, #fff) }
 
+/* Move the near edge onto the trigger after Radix resolves collisions. */
+.meniscus-morph-menu[data-meniscus-in-place] {
+  --anchor-h: var(--radix-dropdown-menu-trigger-height, 0px);
+  --anchor-w: var(--radix-dropdown-menu-trigger-width, 0px);
+  &[data-side="bottom"] { translate: 0 calc(-1 * var(--anchor-h)) }
+  &[data-side="top"] { translate: 0 var(--anchor-h) }
+  &[data-side="left"] { translate: var(--anchor-w) 0 }
+  &[data-side="right"] { translate: calc(-1 * var(--anchor-w)) 0 }
+}
+.meniscus-morph-menu[data-state="closed"]::before { --meniscus-refraction: blur(0px) }
 .meniscus-morph-menu {
   position: relative;
   overflow: visible;
@@ -260,13 +299,24 @@
   position: absolute;
   z-index: -1;
   inset: var(--meniscus-bleed, 0px);
-  clip-path: var(--meniscus-material-contour, inset(0 round 27px));
-  background: var(--meniscus-pane);
-  backdrop-filter: var(--meniscus-refraction, blur(0px)) blur(calc(var(--meniscus-material-blur, 4.5px) * var(--meniscus-glass)));
+  clip-path: var(--meniscus-material-contour, inset(0 round 34px));
+  background: var(--meniscus-panel);
+  backdrop-filter: var(--meniscus-refraction, blur(0px)) blur(calc(var(--meniscus-panel-blur, var(--meniscus-material-blur, 6px)) * var(--meniscus-glass))) saturate(1.35);
   opacity: var(--meniscus-menu-visibility, 1);
   pointer-events: none;
 }
+/* The clipped moving material cannot cast a shadow beyond its clip. */
+.meniscus-morph-menu::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: var(--meniscus-rim), var(--meniscus-shadow);
+  opacity: var(--meniscus-menu-shadow, 0);
+}
 .meniscus-menu-ink {
+  filter: var(--meniscus-ink-filter, none);
   clip-path: var(--meniscus-contour, none);
   opacity: var(--meniscus-ink, 1);
   max-height: inherit;
@@ -283,10 +333,7 @@
 }
 .meniscus-morph-menu[data-meniscus-slotted] { clip-path: var(--meniscus-contour, none) }
 [data-meniscus-anchor]:not(:focus-visible) { opacity: var(--meniscus-trigger-opacity, 1) }
-.meniscus-morph-menu[data-state="closed"] { animation: meniscus-menu-exit calc(.42s * var(--meniscus-motion)) both; pointer-events: none }
-.meniscus-morph-menu[data-slot="dropdown-menu-sub-content"][data-state="closed"] { animation-duration: calc(.36s * var(--meniscus-motion)) }
-.meniscus-morph-menu[data-state="closed"][data-meniscus-immediate] { animation: none }
-@keyframes meniscus-menu-exit { from { --meniscus-exit: 0 } to { --meniscus-exit: 1 } }
+.meniscus-morph-menu[data-state="closed"] { animation: meniscus-retain 1s paused !important; pointer-events: none }
 
 :is([data-meniscus-motion="reduce"], [data-meniscus-motion="off"]) { --meniscus-motion: 0 !important; --meniscus-press-scale: 1; --meniscus-slider-lift: 1 }
 :is([data-meniscus-motion="reduce"], [data-meniscus-motion="off"]) *, :is([data-meniscus-motion="reduce"], [data-meniscus-motion="off"]) *::before, :is([data-meniscus-motion="reduce"], [data-meniscus-motion="off"]) *::after {
@@ -303,7 +350,7 @@
   }
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  :root { --meniscus-glass: 0 !important; --meniscus-fill: 100% }
+  :root, .dark, [data-meniscus-tone="dark"] { --meniscus-panel: var(--meniscus-surface); --meniscus-glass: 0 !important; --meniscus-fill: 100% }
 }
 @media (forced-colors: active) {
   .meniscus-switch { forced-color-adjust: none; outline: 1px solid ButtonText }

@@ -1,5 +1,9 @@
 "use client"
 
+import { glassContact } from "@/lib/glass-contact"
+
+import { Samples, project, rubber } from "@/lib/motion-spring"
+import { limits } from "@/lib/motion-tokens"
 import * as React from "react"
 import { cn } from "cn"
 import { cva, type VariantProps } from "class-variance-authority"
@@ -72,9 +76,9 @@ function TabsList({
   const lensSurface = useGlassSurface(dock ? sample : lens, dock ? 1.18 : 1, false, dock ? "dock" : "lens")
   const geometry = React.useRef<{ vertical: boolean; width: number; height: number; span: number; depth: number } | null>(null)
   const active = React.useContext(TabsContext)
-  const [springs] = React.useState(() => [spring(0,440,32),spring(0,410,33),spring(0,440,32)])
+  const [springs] = React.useState(() => [spring(0),spring(0,"thumb"),spring(0)])
   const [position,lift,cross] = springs
-  const drag = React.useRef<{ id: number; start: number; offset: number; last: number; time: number; velocity: number; moved: boolean } | null>(null)
+  const drag = React.useRef<{ id: number; start: number; offset: number; samples: Samples; moved: boolean } | null>(null)
   React.useImperativeHandle(ref, () => node.current!, [])
 
   function paint() {
@@ -84,21 +88,25 @@ function TabsList({
     const held = clamp(lift.value)
     const growX = rect.width * (dock ? .21 : .14) * held
     const growY = rect.height * (dock ? .24 : .19) * held
-    const x = rect.vertical ? cross.value : position.value
-    const y = rect.vertical ? position.value : cross.value
+    const axisLength = rect.vertical ? rect.height : rect.width
+    const inside = clamp(position.value, 0, Math.max(0,rect.span-axisLength))
+    const offset = drag.current ? position.value : inside+rubber(position.value-inside, Math.max(1,rect.height/3))
+    const x = rect.vertical ? cross.value : offset
+    const y = rect.vertical ? offset : cross.value
     const strength = held.toFixed(2)
     const opticalLayer = sample.current ?? thumb
     if (opticalLayer.dataset.meniscusLensLift !== strength) {
       opticalLayer.dataset.meniscusLensLift = strength
       thumb.style.setProperty("--meniscus-lens-rim", strength)
     }
-    thumb.style.width = `${rect.width + growX * 2}px`
-    thumb.style.height = `${rect.height + growY * 2}px`
-    thumb.style.transform = `translate(${x - growX}px,${y - growY}px)`
+    const stretch = limits.stretch * clamp(Math.abs(position.velocity) / (Math.max(1,rect.width) * position.omega))
+    const sx = 1 + 2 * growX / Math.max(1,rect.width) + (rect.vertical ? 0 : stretch)
+    const sy = 1 + 2 * growY / Math.max(1,rect.height) + (rect.vertical ? stretch : 0)
+    thumb.style.transform = `translate(${x}px,${y}px) scale(${sx},${sy})`
     thumb.style.visibility = "visible"
     if (dock && rect.span > 1 && rect.depth > 1) {
       const size = rect.vertical ? rect.height : rect.width
-      const shape = dockContour(rect.span, rect.depth, position.value + size / 2, size * .78, held, rect.vertical)
+      const shape = dockContour(rect.span, rect.depth, offset + size / 2, size * .78, held, rect.vertical)
       rim.current?.setAttribute("d", shape)
       node.current?.style.setProperty("--meniscus-dock-contour", `path("${shape}")`)
     }
@@ -127,6 +135,11 @@ function TabsList({
       height: selected.offsetHeight,
       span: vertical ? list.clientHeight : list.clientWidth,
       depth: vertical ? list.clientWidth : list.clientHeight,
+    }
+    if (lens.current) {
+      lens.current.style.width = geometry.current.width + "px"
+      lens.current.style.height = geometry.current.height + "px"
+      lens.current.style.transformOrigin = "center"
     }
     position.target = next
     cross.target = nextCross
@@ -164,8 +177,9 @@ function TabsList({
     lift.target = 0
     if (commit && action.moved && rect) {
       const midpoint = position.value + (rect.vertical ? rect.height : rect.width)/2
-      const velocity = e.timeStamp-action.time < 90 ? clamp(action.velocity,-800,800) : 0
-      const projected = midpoint + velocity*.12
+      action.samples.add(e)
+      const velocity = action.samples.velocity()[rect.vertical ? 1 : 0]
+      const projected = project(midpoint, velocity)
       const list = node.current!
       const listBounds = list.getBoundingClientRect()
       const pointerCross = rect.vertical ? e.clientX-listBounds.left : e.clientY-listBounds.top
@@ -202,10 +216,13 @@ function TabsList({
         onPointerDown?.(e)
         if (e.defaultPrevented || !hasLens || e.button !== 0 || !e.isPrimary || !geometry.current) return
         const selected = (e.target as HTMLElement).closest('[role="tab"][data-state="active"]')
-        if (!selected || !motionFactor(e.currentTarget)) return
+        if (!selected) return
         const axis = coordinate(e)
-        drag.current = { id:e.pointerId,start:axis,offset:position.value,last:axis,time:e.timeStamp,velocity:0,moved:false }
-        lift.target = 1
+        drag.current = { id:e.pointerId,start:axis,offset:position.value,samples:new Samples(),moved:false }
+        drag.current.samples.add(e)
+        lift.target = motionFactor(e.currentTarget) ? 1 : 0
+        if (!lift.value) lift.step(limits.firstStep)
+        paint()
         invalidate()
       }}
       onPointerMove={e => {
@@ -214,15 +231,15 @@ function TabsList({
         const rect = geometry.current
         if (e.defaultPrevented || !action || !rect || action.id !== e.pointerId) return
         const axis = coordinate(e)
-        if (!action.moved && Math.abs(axis-action.start) <= 4) return
+        if (!action.moved && Math.abs(axis-action.start) <= limits.slop) return
         if (!action.moved) e.currentTarget.setPointerCapture(e.pointerId)
         action.moved = true
         const span = rect.vertical ? e.currentTarget.clientHeight-rect.height : e.currentTarget.clientWidth-rect.width
-        const value = clamp(action.offset+axis-action.start,4,Math.max(4,span-4))
-        follow(position,value)
-        action.velocity = (axis-action.last)*1000/Math.max(1,e.timeStamp-action.time)
-        action.last = axis
-        action.time = e.timeStamp
+        const inset = dock ? 4 : 2
+        const desired = action.offset+axis-action.start
+        const value = clamp(desired,inset,Math.max(inset,span-inset))
+        follow(position,value+rubber(desired-value, Math.max(inset,rect.height/3)))
+        action.samples.add(e)
         paint()
       }}
       onPointerUp={e => { onPointerUp?.(e); release(e,!e.defaultPrevented) }}
@@ -241,7 +258,7 @@ function TabsList({
 }
 
 function TabsTrigger({ className, value, ...props }: React.ComponentProps<typeof Primitive.Trigger>) {
-  return <Primitive.Trigger data-slot="tabs-trigger" data-value={value} value={value}
+  return <Primitive.Trigger {...glassContact} data-slot="tabs-trigger" data-value={value} value={value}
     className={cn("meniscus-tabs-trigger disabled:opacity-50",className)} {...props} />
 }
 

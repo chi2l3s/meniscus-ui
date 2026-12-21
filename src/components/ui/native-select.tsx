@@ -1,3 +1,7 @@
+"use client"
+
+import { useGlassSurface } from "@/lib/use-glass-surface"
+
 import * as React from "react"
 import { cn } from "cn"
 
@@ -10,8 +14,9 @@ type NativeSelectProps = Omit<React.ComponentProps<"select">, "size"> & {
 function NativeSelect({
   className,
   size = "default",
-  ...props
+  ref, ...props
 }: NativeSelectProps) {
+  const surface = useGlassSurface(ref)
   return (
     <div
       className={cn(
@@ -22,6 +27,7 @@ function NativeSelect({
       data-size={size}
     >
       <select
+      ref={surface}
         data-slot="native-select"
         data-size={size}
         className="h-11 w-full min-w-0 appearance-none rounded-lg border border-input bg-transparent py-1 pr-10 pl-3.5 text-sm transition-colors outline-none select-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed aria-invalid:border-destructive data-[size=sm]:h-9 data-[size=sm]:rounded-[min(var(--radius-md),10px)] data-[size=sm]:py-0.5 dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:border-destructive/50"

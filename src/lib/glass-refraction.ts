@@ -30,15 +30,18 @@ function displacement(
   )
   const density = profile === "dock"
     ? Math.min(3, Math.max(2, canvas.ownerDocument.defaultView?.devicePixelRatio ?? 1))
-    : 1
+    : profile === "panel" ? Math.min(2, canvas.ownerDocument.defaultView?.devicePixelRatio ?? 1) : 1
   const sample = Math.max(1 / density, shape.width / (256 * density), shape.height / (192 * density))
   const width = canvas.width = Math.max(2, Math.ceil(shape.width / sample))
   const height = canvas.height = Math.max(2, Math.ceil(shape.height / sample))
   const map = context.createImageData(width, height)
   const halfWidth = box.width / 2
   const halfHeight = box.height / 2
-  const scale = profile === "panel" ? Math.max(...radii, 1) * .42 : Math.max(halfWidth, halfHeight, 12)
+  const scale = profile === "panel" ? Math.min(30, halfWidth, halfHeight) * .7 : Math.max(halfWidth, halfHeight, 12)
 
+  // The distance from the rounded boundary drives the rim on straight sides
+  // as well as corners. Keep the 30pt optical depth independent of corner radius.
+  const depth = Math.min(30, halfWidth, halfHeight)
   for (let row = 0; row < height; row++) {
     const y = (row + .5) * shape.height / height - box.y
     for (let column = 0; column < width; column++) {
@@ -62,17 +65,22 @@ function displacement(
           bendX = -dx * magnification
           bendY = -dy * magnification
         } else {
-          // Sleep 3 PanelRefraction: only the outer part of the rounded panel bends light.
-          const [topLeft, topRight, bottomRight, bottomLeft] = radii
-          const radius = x < halfWidth
-            ? (y < halfHeight ? topLeft : bottomLeft)
-            : (y < halfHeight ? topRight : bottomRight)
-          if (radius > 0) {
-            const dx = x - Math.max(radius, Math.min(x, box.width - radius))
-            const dy = y - Math.max(radius, Math.min(y, box.height - radius))
-            const edge = smoothstep(.57, 1, Math.hypot(dx, dy) / radius)
-            bendX = -dx * edge * .08
-            bendY = -dy * edge * .08
+          const cx = x - halfWidth
+          const cy = y - halfHeight
+          const r = radii[cy < 0 ? (cx < 0 ? 0 : 1) : (cx < 0 ? 3 : 2)]
+          const qx = Math.abs(cx) - halfWidth + r
+          const qy = Math.abs(cy) - halfHeight + r
+          const nx = Math.max(qx, 0)
+          const ny = Math.max(qy, 0)
+          const corner = Math.hypot(nx, ny)
+          const inset = r - corner - Math.min(Math.max(qx, qy), 0)
+          if (inset >= 0 && inset < depth) {
+            const t = 1 - inset / depth
+            const bend = .7 * depth * .48 * t * t * (2 - t)
+            // Blend normals at the diagonal seam of shallow corners.
+            const weight = smoothstep(-1, 1, qx - qy)
+            bendX = -Math.sign(cx) * bend * (corner ? nx / corner : weight)
+            bendY = -Math.sign(cy) * bend * (corner ? ny / corner : 1 - weight)
           }
         }
       }
@@ -153,7 +161,7 @@ export function createGlassRefraction(element: HTMLElement, bend = 1, profile: G
     image.setAttribute("height",String(height))
     image.setAttribute("href", data.url)
     element.style.setProperty("--meniscus-refraction",`url("#${id}")`)
-    element.style.setProperty("--meniscus-material-blur", profile === "lens" ? "1.25px" : "2.75px")
+    element.style.setProperty("--meniscus-material-blur", profile === "lens" ? "1.25px" : profile === "dock" ? "2.75px" : "6px")
     rendered = key
     updateStrength()
   }

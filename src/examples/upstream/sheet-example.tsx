@@ -20,7 +20,7 @@ export default function SheetExample() {
   return (
     <ExampleWrapper>
       <SheetWithForm />
-      <SheetNoCloseButton />
+      <SheetConfirmation />
       <SheetWithSides />
     </ExampleWrapper>
   )
@@ -65,21 +65,23 @@ function SheetWithForm() {
   )
 }
 
-function SheetNoCloseButton() {
+function SheetConfirmation() {
   return (
-    <Example title="No Close Button">
+    <Example title="Confirmation">
       <Sheet>
         <SheetTrigger asChild>
-          <Button variant="outline">No Close Button</Button>
+          <Button variant="outline">Confirmation</Button>
         </SheetTrigger>
-        <SheetContent showCloseButton={false}>
+        <SheetContent>
           <SheetHeader>
-            <SheetTitle>No Close Button</SheetTitle>
+            <SheetTitle>Confirmation</SheetTitle>
             <SheetDescription>
-              This sheet doesn&apos;t have a close button in the top-right
-              corner. You can only close it using the button below.
+              Your changes have been saved.
             </SheetDescription>
           </SheetHeader>
+          <SheetFooter>
+            <SheetClose asChild><Button>Done</Button></SheetClose>
+          </SheetFooter>
         </SheetContent>
       </Sheet>
     </Example>

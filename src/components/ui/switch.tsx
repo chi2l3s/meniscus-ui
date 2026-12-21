@@ -1,5 +1,7 @@
 "use client"
 
+import { Samples, project } from "@/lib/motion-spring"
+import { limits } from "@/lib/motion-tokens"
 import * as React from "react"
 import { cn } from "cn"
 import { Switch as Primitive } from "radix-ui"
@@ -18,13 +20,11 @@ function Switch({
   const [local, setLocal] = React.useState(defaultChecked ?? false)
   const active = checked ?? local
   const [springs] = React.useState(() => [
-    spring(+active, 460, 2*.58*Math.sqrt(460)),
-    spring(0, 460, 2*.58*Math.sqrt(460)),
-    spring(+active, 1500, 2*Math.sqrt(1500)),
+    spring(+active), spring(0, "thumb"), spring(+active),
   ])
   const [position,lift,tint] = springs
   const painter = React.useRef<ReturnType<typeof createSwitchOptics>>(null)
-  const gesture = React.useRef<{ id: number; start: number; base: number; dragged: boolean } | null>(null)
+  const gesture = React.useRef<{ id: number; start: number; base: number; dragged: boolean; samples: Samples; direction: number; travel: number } | null>(null)
   const dragChoice = React.useRef<boolean | null>(null)
   const invalidate = useGlassFrames(node, springs, () => {
     const element = node.current
@@ -32,7 +32,7 @@ function Switch({
     const style = getComputedStyle(element)
     painter.current(
       position.value, clamp(lift.value,0,1.12), clamp(tint.value),
-      style.getPropertyValue("--meniscus-pigment").trim() || "#0088ff",
+      style.getPropertyValue("--meniscus-switch-on").trim() || "#34c759",
       style.getPropertyValue("--meniscus-track").trim() || "#8e8e93",
       style.getPropertyValue("--meniscus-lens").trim() || "#f2f2f7",
       clamp(parseFloat(style.getPropertyValue("--meniscus-glass")) || 0, 0, 1.5),
@@ -64,7 +64,12 @@ function Switch({
     const action = gesture.current
     if (!action || action.id !== event.pointerId) return
     gesture.current = null
-    dragChoice.current = commit && action.dragged ? position.value > .5 : null
+    action.samples.add(event)
+    const velocity = commit && action.dragged ? action.samples.velocity()[0] * action.direction / action.travel : 0
+    const rect = event.currentTarget.getBoundingClientRect()
+    const outside = event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom
+    dragChoice.current = !commit ? active : action.dragged ? project(position.value, velocity) >= .5 : outside ? active : null
+    if (action.dragged) position.velocity = tint.velocity = velocity
     lift.target = 0
     position.target = tint.target = +active
     invalidate()
@@ -92,8 +97,14 @@ function Switch({
         onPointerDown?.(event)
         if (event.defaultPrevented || event.currentTarget.disabled || event.button !== 0 || !event.isPrimary) return
         dragChoice.current = null
-        gesture.current = { id: event.pointerId, start: event.clientX, base: position.value, dragged: false }
-        if (motionFactor(event.currentTarget)) lift.target = 1
+        const samples = new Samples()
+        samples.add(event)
+        const direction = getComputedStyle(event.currentTarget).direction === "rtl" ? -1 : 1
+        gesture.current = { samples, direction, travel: limits.travel * (size === "sm" ? .75 : 1), id: event.pointerId, start: event.clientX, base: position.value, dragged: false }
+        if (motionFactor(event.currentTarget)) {
+          lift.target = 1
+          lift.step(limits.firstStep)
+        }
         event.currentTarget.setPointerCapture(event.pointerId)
         invalidate()
       }}
@@ -101,11 +112,11 @@ function Switch({
         onPointerMove?.(event)
         const action = gesture.current
         if (event.defaultPrevented || !action || action.id !== event.pointerId) return
-        const direction = getComputedStyle(event.currentTarget).direction === "rtl" ? -1 : 1
-        const delta = (event.clientX - action.start) * direction
-        action.dragged ||= Math.abs(delta) > 4
+        action.samples.add(event)
+        const delta = (event.clientX - action.start) * action.direction
+        action.dragged ||= Math.abs(delta) > limits.slop
         if (action.dragged) {
-          follow(position, clamp(action.base + delta / (size === "sm" ? 14 : 19)))
+          follow(position, clamp(action.base + delta / action.travel))
           follow(tint, position.value)
           invalidate()
         }
@@ -114,8 +125,8 @@ function Switch({
       onPointerCancel={event => { onPointerCancel?.(event); release(event, false) }}
       onLostPointerCapture={event => { onLostPointerCapture?.(event); release(event, false) }}
       onClick={event => {
-        onClick?.(event)
         if (dragChoice.current === active && event.detail) event.preventDefault()
+        else onClick?.(event)
         dragChoice.current = null
       }}
     >

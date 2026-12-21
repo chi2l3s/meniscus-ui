@@ -1,5 +1,7 @@
 "use client"
 
+import { Spring, clamp } from "@/lib/motion-spring"
+import { bindGlassPanel } from "@/lib/glass-panel"
 import { useCallback } from "react"
 import { createGlassRefraction, type GlassProfile } from "@/lib/glass-refraction"
 
@@ -62,6 +64,28 @@ export function keepInsideViewport(node: HTMLElement, stackOnCollision = false) 
   }
 }
 
+function bindSelection(node: HTMLElement) {
+  const marks = node.querySelectorAll<HTMLElement>("[data-mark],[data-slot=radio-group-indicator]")
+  const channels = Array.from(marks, mark => {
+    const checked = () => node.dataset.state === (mark.dataset.mark === "mixed" ? "indeterminate" : "checked")
+    const amount = new Spring(+checked(), "toggle", paint, node)
+    function paint() {
+      mark.style.opacity = String(clamp(amount.value))
+      mark.style.scale = String(Math.max(0,amount.value))
+    }
+    paint()
+    return {amount, checked}
+  })
+  const observer = new MutationObserver(() => {
+    for (const {amount,checked} of channels) amount.to(+checked(), "toggle")
+  })
+  observer.observe(node, {attributeFilter:["data-state"]})
+  return () => {
+    observer.disconnect()
+    for (const {amount} of channels) amount.snap(amount.target)
+  }
+}
+
 export function useGlassSurface<T extends HTMLElement>(ref?: React.Ref<T>, bend = 1, constrainX = false, profile: GlassProfile = "panel") {
   return useCallback((node: T | null) => {
     const teardown = typeof ref === "function" ? ref(node) : undefined
@@ -72,9 +96,12 @@ export function useGlassSurface<T extends HTMLElement>(ref?: React.Ref<T>, bend 
       else if (ref) ref.current = null
     }
     if (!node) return
+    if (node.dataset.slot === "input-group-control" || node.parentElement?.closest('[data-slot="input-group"]') && node.matches('input,textarea')) return exposeNull
+    const releasePanel = node.matches('[data-slot="checkbox"],[data-slot="radio-group-item"]') ? bindSelection(node) : bindGlassPanel(node)
+    if(node.dataset.mnPanel==="fold")return ()=>{releasePanel?.(); exposeNull()}
     const releasePosition = constrainX ? keepInsideViewport(node) : undefined
     const lens = createGlassRefraction(node,bend,profile)
-    if (!lens) return () => { releasePosition?.(); exposeNull() }
+    if (!lens) return () => { releasePanel?.(); releasePosition?.(); exposeNull() }
     const update = () => {
       const width = node.offsetWidth
       const height = node.offsetHeight
@@ -96,6 +123,7 @@ export function useGlassSurface<T extends HTMLElement>(ref?: React.Ref<T>, bend 
     size.observe(node)
     update()
     return () => {
+      releasePanel?.()
       size.disconnect()
       lens.disconnect()
       releasePosition?.()

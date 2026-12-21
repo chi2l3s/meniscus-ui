@@ -1,5 +1,8 @@
 "use client"
 
+import { useGlassSurface } from "@/lib/use-glass-surface"
+import { glassContact } from "@/lib/glass-contact"
+
 import { Collapsible as CollapsiblePrimitive } from "radix-ui"
 
 function Collapsible({
@@ -13,17 +16,19 @@ function CollapsibleTrigger({
 }: React.ComponentProps<typeof CollapsiblePrimitive.CollapsibleTrigger>) {
   return (
     <CollapsiblePrimitive.CollapsibleTrigger
-      data-slot="collapsible-trigger"
+      {...glassContact} data-slot="collapsible-trigger"
       {...props}
     />
   )
 }
 
 function CollapsibleContent({
-  ...props
+  ref, ...props
 }: React.ComponentProps<typeof CollapsiblePrimitive.CollapsibleContent>) {
+  const surface=useGlassSurface(ref)
   return (
     <CollapsiblePrimitive.CollapsibleContent
+      ref={surface}
       data-slot="collapsible-content"
       {...props}
     />

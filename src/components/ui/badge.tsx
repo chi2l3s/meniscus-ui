@@ -1,3 +1,6 @@
+"use client"
+
+import { glassContact } from "@/lib/glass-contact"
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
@@ -37,7 +40,7 @@ function Badge({
 
   return (
     <Comp
-      data-slot="badge"
+      {...(asChild || props.onClick ? glassContact : {})} data-slot="badge"
       data-variant={variant}
       className={cn(badgeVariants({ variant }), className)}
       {...props}

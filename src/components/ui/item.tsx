@@ -1,3 +1,6 @@
+"use client"
+
+import { glassContact } from "@/lib/glass-contact"
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
@@ -66,7 +69,7 @@ function Item({
   const Comp = asChild ? Slot.Root : "div"
   return (
     <Comp
-      data-slot="item"
+      {...(asChild || props.onClick ? glassContact : {})} data-slot="item"
       data-variant={variant}
       data-size={size}
       className={cn(itemVariants({ variant, size, className }))}
