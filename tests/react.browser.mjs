@@ -100,10 +100,11 @@ for (const name of (process.env.BROWSERS || "chromium").split(" ")) {
           : key === "combobox"
             ? slot("input-group-button")
             : slot(key + "-trigger")
-      await trigger.click({ button: key === "context-menu" ? "right" : "left" })
+      await trigger.click({ button: key === "context-menu" ? "right" : "left", delay: key === "dropdown-menu" ? 180 : 0 })
       const panel = page.locator('[data-slot="' + key + '-content"]:visible').first()
       await panel.waitFor()
-      if (key !== "dropdown-menu") assert.ok(await panel.getAttribute("data-mn-panel"))
+      if (key === "dropdown-menu") assert.equal(await panel.getAttribute("data-state"), "open")
+      else assert.ok(await panel.getAttribute("data-mn-panel"))
       if (key === "sheet") {
         await page.waitForFunction(
           () => document.querySelector("[data-mn-panel=sheet]")?.style.willChange === ""

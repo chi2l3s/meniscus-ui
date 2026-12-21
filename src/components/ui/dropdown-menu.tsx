@@ -1,5 +1,6 @@
 "use client"
 
+import { limits } from "@/lib/motion-tokens"
 import { glassContact } from "@/lib/glass-contact"
 
 import * as React from "react"
@@ -25,11 +26,31 @@ function DropdownMenuPortal({
 }
 
 function DropdownMenuTrigger({
-  ...props
+  onPointerDown, onPointerMove, ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Trigger>) {
+  const opening = React.useRef<{ id: number; x: number; y: number } | null>(null)
   return (
     <DropdownMenuPrimitive.Trigger
       {...glassContact} data-slot="dropdown-menu-trigger"
+      onPointerDown={event => {
+        onPointerDown?.(event)
+        const trigger = event.currentTarget
+        if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || !event.isPrimary
+          || trigger.disabled || trigger.dataset.state === "open" || trigger.hasPointerCapture(event.pointerId)) return
+        // The first item may cover the trigger before the opening pointerup.
+        // Keep a stationary release on the trigger, but allow dragging into items.
+        trigger.setPointerCapture(event.pointerId)
+        opening.current = { id: event.pointerId, x: event.clientX, y: event.clientY }
+      }}
+      onPointerMove={event => {
+        onPointerMove?.(event)
+        const start = opening.current
+        if (start?.id !== event.pointerId || !event.currentTarget.hasPointerCapture(event.pointerId)) return
+        if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > limits.slop) {
+          opening.current = null
+          event.currentTarget.releasePointerCapture(event.pointerId)
+        }
+      }}
       {...props}
     />
   )
